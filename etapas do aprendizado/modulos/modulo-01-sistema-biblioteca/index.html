@@ -144,7 +144,7 @@
       <h1>📚 Módulo 1 — API completa da biblioteca</h1>
       <p><strong>Aula 1</strong> — do tópico 1 ao 9: nascer o projeto Spring e já deixar o H2 configurado com Hibernate <code>ddl-auto</code>.</p>
       <div class="tldr">
-        <strong>TL;DR:</strong> o Módulo 1 é a API completa. Esta aula sobe o projeto, configura o H2 e o <code>ddl-auto</code>. Entidade, CRUD e testes ficam na Aula 2. IA fica para os módulos seguintes, aí sim bem quebrada.
+        <strong>TL;DR:</strong> o Módulo 1 é a API completa. Esta aula sobe o projeto, configura o H2 e o <code>ddl-auto</code>. Entidade e CRUD ficam na <a href="aula-02.html">Aula 2</a>. IA fica para os módulos seguintes, aí sim bem quebrada.
       </div>
       <div class="progress" aria-hidden="true"><span id="bar"></span></div>
       <p class="muted" id="progressLabel">Progresso desta aula: 0%</p>
@@ -169,7 +169,7 @@
         <thead><tr><th>Aula</th><th>O que entra</th><th>Quando</th></tr></thead>
         <tbody>
           <tr><td><strong>Aula 1</strong></td><td>Projeto Spring + H2 + Hibernate <code>ddl-auto</code></td><td>agora</td></tr>
-          <tr><td><strong>Aula 2</strong></td><td>Entidade Livro, repository, service, APIs CRUD e testes</td><td>depois</td></tr>
+          <tr><td><strong>Aula 2</strong></td><td>Entidade Livro, repository, service e APIs CRUD. <a href="aula-02.html">Abrir Aula 2</a></td><td>feita no estudo</td></tr>
         </tbody>
       </table>
       <p class="muted">Aula 1 — tópicos desta página:</p>
@@ -508,12 +508,12 @@ git push origin aula-1</pre>
     </section>
 
     <section class="card" id="depois">
-      <h2>📚 Aula 2 — API completa (ainda não fazer)</h2>
-      <p>O H2 já ficou nesta aula. Na Aula 2 o Módulo 1 fecha o CRUD, sem quebrar cada peça básica em um módulo novo:</p>
+      <h2>📚 Aula 2 — API completa</h2>
+      <p>O H2 já ficou nesta aula. A Aula 2 fecha o CRUD. Abra: <a href="aula-02.html">aula-02.html</a>.</p>
       <ol class="plan">
         <li><span class="num">1</span><div><strong>🧱 Entidade <code>Livro</code></strong><br /><span class="muted">id, título, autor, isbn, ano. Aí o <code>ddl-auto=update</code> cria a tabela.</span></div><span class="badge next">depois</span></li>
-        <li><span class="num">2</span><div><strong>🗃️ Repository + Service + Controller</strong><br /><span class="muted">CRUD e rotas REST.</span></div><span class="badge next">depois</span></li>
-        <li><span class="num">3</span><div><strong>🧪 Testar a API</strong><br /><span class="muted">curl ou Postman, H2 Console e testes.</span></div><span class="badge next">depois</span></li>
+        <li><span class="num">2</span><div><strong>🗃️ Repository + Service + Controller</strong><br /><span class="muted">CRUD e rotas REST. Pacote por funcionalidade: <code>livro/</code>.</span></div><span class="badge next">depois</span></li>
+        <li><span class="num">3</span><div><strong>👀 Provar na mão</strong><br /><span class="muted">curl e H2 Console. Sem teste automático nesta etapa.</span></div><span class="badge next">depois</span></li>
         <li><span class="num">4</span><div><strong>✅ Fechar o Módulo 1</strong><br /><span class="muted">API de livros funcionando. IA entra nos módulos seguintes, bem quebrada.</span></div><span class="badge next">depois</span></li>
       </ol>
       <div class="tip">💡 Coisas que <strong>não</strong> entram agora e vamos ver mais pra frente: Flyway, MySQL, profiles, segurança e IA.</div>
@@ -528,7 +528,7 @@ git push origin aula-1</pre>
           <tr><td>Apagar livro</td><td>DELETE</td><td><code>/api/livros/{id}</code></td></tr>
         </tbody>
       </table>
-      <div class="stop">🛑 Pare nesta aula quando o H2 Console abrir e o código estiver no GitHub. A Aula 2 começa pela entidade <code>Livro</code>.</div>
+      <div class="stop">🛑 Pare nesta aula quando o H2 Console abrir e o código estiver no GitHub. A Aula 2 começa pelos termos e pela entidade <code>Livro</code>: <a href="aula-02.html">abrir Aula 2</a>.</div>
     </section>
 
     <section class="card">
@@ -539,7 +539,7 @@ git push origin aula-1</pre>
       <label class="check"><input type="checkbox" data-step /> <span><code>mvn spring-boot:run</code> subiu na porta 8080.</span></label>
       <label class="check"><input type="checkbox" data-step /> <span>H2 Console abriu com <code>jdbc:h2:mem:biblioteca</code>.</span></label>
       <label class="check"><input type="checkbox" data-step /> <span>Commit e push feitos por você.</span></label>
-      <p class="ok" id="doneMsg" hidden>Aula 1 concluída. Pode pedir a Aula 2: entidade Livro e API CRUD.</p>
+      <p class="ok" id="doneMsg" hidden>Aula 1 concluída. Pode abrir a <a href="aula-02.html">Aula 2</a>: entidade Livro e API CRUD.</p>
     </section>
 
     <footer>

@@ -9,6 +9,185 @@ Regra do repositório público: HTML, README e este changelog não levam caminho
 
 ---
 
+## 30/12/2026 — Módulo 1 fechado
+
+### Situação
+- Módulo 1 concluído no estudo: API de livros no ar, CRUD provado na mão.
+- Aula 1: projeto Spring + H2.
+- Aula 2: entidade, repository, service, controller, erros e prova com curl + H2.
+- Commit, push e tag `aula-2` ficam com o aluno. A aula pede o Git na mão.
+- IA, Flyway, MySQL, profiles, segurança e testes automáticos continuam para depois.
+
+### Checklist da Aula 2
+
+| Passo | O que era | Estado |
+|------|-----------|--------|
+| 1 | Na última aula... e o plano | feito |
+| 2 | Termos, DDD e pastas `livro/` + `shared/` | feito |
+| 3 | Entidade `Livro` e tabela no H2 | feito |
+| 4 | Records de entrada e saída | feito |
+| 5 | Repository | feito |
+| 6 | Service e exceções | feito |
+| 7 | Controller e handler de erro | feito |
+| 8 | Prova com curl + H2 | feito |
+| 9 | Commit, push e tag `aula-2` | o aluno faz na mão |
+
+### O que o Módulo 1 entregou
+- Projeto Spring Boot em `projeto java/sistema-biblioteca-com-ia`.
+- H2 em memória: `jdbc:h2:mem:biblioteca`, console em `/h2-console`.
+- Pacotes por assunto: `livro/` e `shared/`.
+- Entidade `Livro` e tabela `LIVRO`.
+- API em `/api/livros`: cadastrar, listar, buscar, atualizar e apagar.
+- Validação de entrada e erros JSON: `400`, `404`, `409`.
+- Prova na mão, sem teste automático nesta aula.
+
+### Prova que passou
+- `POST /api/livros` → `201` e JSON com `id`.
+- `GET /api/livros` e `GET /api/livros/1` → `200`.
+- `PUT /api/livros/1` → `200`, ano atualizado.
+- `GET /api/livros/999` → `404`.
+- `POST` com título vazio → `400`.
+- `POST` com ISBN repetido → `409`.
+- `DELETE /api/livros/1` → `204`.
+- No H2, `SELECT * FROM LIVRO` voltou sem linhas depois do delete.
+
+### Etapas a mais que entraram neste módulo
+
+Estas coisas não estavam no primeiro rascunho. Entraram no caminho, porque o estudo pediu.
+
+#### 1. Aula 2 com termos e DDD
+- Entraram `package-by-layer`, `package-by-feature` e DDD.
+- O curso ficou em package-by-feature.
+- Package-by-layer continua válido. Só não é o desenho deste curso.
+
+#### 2. Toda aula seguinte começa com “Na última aula...”
+- Resumo curto e falado do que já foi feito.
+
+#### 3. Sem empréstimo neste projeto
+- Domínio atual: livro.
+- Mais pra frente, se o curso pedir: bibliotecário e leitor.
+
+#### 4. Cada passo pede uma ação
+- Transição, **Faça isso agora** e check que cobra só o que o passo pediu.
+
+#### 5. Regras para criação de um curso
+- Criado `REGRAS_CRIACAO_DE_CURSO.md`.
+- Fechamento de módulo no changelog, como neste texto.
+
+#### 6. Dúvidas que viraram explicação
+- Injeção pelo construtor, não `@Autowired` no campo.
+- `final` no repository: cuidado, não lei. A aula usa `final`.
+- Interface `JpaRepository` não precisa de `@Repository`. O Spring Data acha sozinho.
+- `@NotBlank` é para texto. `ano` é `Integer` e usa `@NotNull`.
+- `@NotBlank` em `Integer` derruba o POST com 500.
+
+#### 7. O que ficou só na conversa
+- Ajuste de IDE, source root, corretor e atalho.
+- Isso não entra no HTML público.
+
+### Estado atual
+- A API de livros responde.
+- H2 em memória zera quando a aplicação para.
+- Git da Aula 2 ainda é o aluno quem faz.
+
+### Próximo passo
+- Aluno: commit, push e tag `aula-2`.
+- Depois: módulos de IA, bem quebrados.
+- Flyway, MySQL, profiles, segurança e testes automáticos: mais pra frente.
+
+---
+
+## 30/12/2026 — Regras para criação de um curso
+
+### Pedido
+- Criar um arquivo de regras para criação de um curso.
+- Revisar o que já foi pedido sobre o desenvolvimento do curso, não sobre código.
+- Esse documento vai sendo alimentado e deve servir para cursos futuros.
+- Sempre que surgir um pedido, pensar antes se isso mexe nas regras de como criar um bom curso.
+- Começar pelo começo: repositório, pastas, módulos, aulas e como a dificuldade foi separada.
+- Quando finalizar um módulo, changelog bem descrito, como no fechamento da Aula 1.
+- Git o aluno faz. A IA só manda os comandos.
+- Revisar se ficou dado pessoal nos arquivos públicos.
+
+### Feito
+- Criado `REGRAS_CRIACAO_DE_CURSO.md` na raiz.
+- README passou a apontar para esse arquivo.
+- Revisão dos arquivos públicos: sem caminho local, usuário da máquina ou detalhe do sistema.
+- Comandos das aulas continuam genéricos: `java -version`, `mvn spring-boot:run`.
+
+### Ainda alinhável depois
+- A Aula 1 nasceu antes das regras novas de **Faça isso agora**. Pode ser alinhada mais pra frente, se o curso pedir.
+
+---
+
+## 30/12/2026 — Aula 2: cada passo pede uma ação
+
+### Pedido
+- Como é curso, cada etapa deve ligar no que já foi feito: agora que isso ficou claro, vamos para X.
+- O check do fim só pode cobrar o que o passo pediu para fazer.
+- O passo 2 mostrava as pastas, mas não mandava criar. O check cobrava mesmo assim.
+
+### Feito
+- Aula 2 ganhou, em cada passo, um bloco de transição e um bloco **Faça isso agora**.
+- O passo 2 agora manda criar as pastas `livro` e `shared`, e só depois o check.
+- Entrou também a explicação curta de ISBN, porque esse nome aparece na entidade.
+
+---
+
+## 30/12/2026 — Domínio do curso: sem empréstimo
+
+### Pedido
+- Empréstimo não é deste projeto.
+- Mais pra frente podemos ter bibliotecário e leitor.
+
+### Feito
+- Aula 2 e README tiraram empréstimo dos exemplos.
+- Os assuntos citados agora são livro, bibliotecário, leitor e IA.
+
+---
+
+## 30/12/2026 — Toda aula começa com “Na última aula...”
+
+### Pedido
+- Sempre começar a aula com um resumo bem rápido da aula anterior.
+- Tom falado, tipo: na última aula iniciamos o projeto Spring, adicionamos as dependências, rodamos, e tal.
+
+### Feito
+- Aula 2 ganhou o bloco **Na última aula...**.
+- README passou a registrar essa regra para as próximas aulas.
+
+---
+
+## 30/12/2026 — Aula 2 criada: termos, DDD e API de livros
+
+### Pedido
+- Seguir para a Aula 2.
+- Sem teste automático: o objetivo agora é a API na mão.
+- Anotar os termos `package-by-layer` e `package-by-feature`, para pesquisar depois.
+- Explicar DDD: significado, uso prático e quando começou.
+- Escolher o desenho de pacotes que fizer mais sentido.
+
+### Decisões
+- Sem TDD e sem teste automático na Aula 2. A prova é curl + H2 Console.
+- Pacotes: **package-by-feature**. Pasta `livro/` e `shared/`.
+- Motivo: o sistema ainda vai crescer com IA. Livro fica junto.
+- Package-by-layer **não morreu**. Continua válido. Só não é o desenho deste curso.
+- DDD leve: nome do negócio, pasta por assunto, regra no service.
+- Records para entrada e saída. Entidade não sai no JSON.
+- Código Java o aluno escreve na mão. A aula HTML ensina.
+
+### Feito
+- Criada a Aula 2: `etapas do aprendizado/modulos/modulo-01-sistema-biblioteca/aula-02.html`.
+- Aula 1, README e este changelog apontam para a Aula 2.
+- Aula 1 (commit, push e tag `aula-1`) já foi feita pelo aluno.
+
+### Ainda na mão do aluno
+- Escrever as classes da Aula 2.
+- Provar o CRUD.
+- Commit, push e tag `aula-2`.
+
+---
+
 ## 30/12/2026 — Git do curso: `main` + tag por aula
 
 ### Pedido
@@ -369,7 +548,6 @@ sistema-biblioteca-com-IA/
 
 ## Ainda não feito
 
-- Commit, push e tag `aula-1` (o aluno faz na mão).
-- Aula 2: entidade `Livro`, CRUD e APIs.
+- Commit, push e tag `aula-2` (o aluno faz na mão).
 - Módulos de IA.
-- Flyway, MySQL, profiles e segurança: mais pra frente.
+- Flyway, MySQL, profiles, segurança e testes automáticos: mais pra frente.

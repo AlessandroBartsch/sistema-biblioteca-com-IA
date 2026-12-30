@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Módulo 1 — Aula 2: entidade Livro e API CRUD</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --bg-2: #171e27;
+      --card: #1c2530;
+      --line: #2c3a4a;
+      --text: #e8eef5;
+      --muted: #9aabbd;
+      --accent: #3dd68c;
+      --accent-2: #6cb6ff;
+      --warn: #f0c14d;
+      --danger: #ff7b72;
+      --done: #2ea043;
+      --chip: #243140;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: radial-gradient(1200px 500px at 10% -10%, #1b3a2c 0%, transparent 50%), var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    a { color: var(--accent-2); }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 28px 20px 80px; }
+    header.hero {
+      background: linear-gradient(135deg, #1a2a22, #1c2530 55%, #1a2433);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 28px;
+      margin-bottom: 22px;
+    }
+    .kicker { color: var(--accent); font-weight: 700; letter-spacing: .04em; font-size: 13px; text-transform: uppercase; }
+    h1 { margin: 8px 0 10px; font-size: 30px; line-height: 1.2; }
+    h2 { margin: 0 0 12px; font-size: 22px; }
+    h3 { margin: 18px 0 8px; font-size: 17px; }
+    p { margin: 0 0 12px; }
+    .muted { color: var(--muted); }
+    .tldr {
+      background: #13261c;
+      border: 1px solid #245c3d;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 14px;
+    }
+    nav.toc {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin: 18px 0 8px;
+    }
+    nav.toc a {
+      text-decoration: none;
+      background: var(--chip);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    section.card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px;
+      margin: 16px 0;
+    }
+    .plan { list-style: none; padding: 0; margin: 0; }
+    .plan li {
+      display: grid;
+      grid-template-columns: 42px 1fr auto;
+      gap: 10px;
+      align-items: start;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .plan li:last-child { border-bottom: 0; }
+    .num {
+      width: 34px; height: 34px; border-radius: 10px;
+      display: grid; place-items: center;
+      background: #223044; font-weight: 700;
+    }
+    .badge {
+      font-size: 12px; font-weight: 700;
+      border-radius: 999px; padding: 4px 8px;
+      white-space: nowrap;
+    }
+    .badge.done { background: #16351f; color: #7ee2a8; }
+    .badge.now { background: #3a2e10; color: var(--warn); }
+    .badge.next { background: #1b2c40; color: var(--accent-2); }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 14px; }
+    th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: #223044; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    code { background: #10161d; padding: 1px 6px; border-radius: 6px; font-size: 13px; }
+    pre {
+      background: #0c1117;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      overflow: auto;
+      font-size: 13px;
+      position: relative;
+    }
+    .copy {
+      position: absolute; top: 8px; right: 8px;
+      background: #243140; color: var(--text);
+      border: 1px solid var(--line); border-radius: 8px;
+      padding: 4px 8px; cursor: pointer; font-size: 12px;
+    }
+    .ok { color: var(--accent); font-weight: 700; }
+    .warnbox, .tip, .stop, .ponte, .faca {
+      border-radius: 12px; padding: 12px 14px; margin: 12px 0;
+    }
+    .warnbox { background: #2a2412; border: 1px solid #6a5720; }
+    .tip { background: #122433; border: 1px solid #2a4d6e; }
+    .stop { background: #2a1616; border: 1px solid #6e2a2a; }
+    .ponte { background: #1a2430; border: 1px solid #34506c; }
+    .faca { background: #13261c; border: 1px solid #245c3d; }
+    .faca ol { margin: 8px 0 0 18px; padding: 0; }
+    .check { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0; }
+    .check input { margin-top: 4px; transform: scale(1.15); }
+    .progress {
+      height: 10px; background: #10161d; border-radius: 999px; overflow: hidden; margin: 10px 0 4px;
+    }
+    .progress > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #2ea043, #3dd68c); }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .mini {
+      background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+    }
+    footer { color: var(--muted); font-size: 13px; margin-top: 24px; }
+    @media (max-width: 760px) {
+      .grid2, .plan li { grid-template-columns: 1fr; }
+      h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="kicker">Curso na mão · Spring + IA · 30/12/2026</div>
+      <h1>📚 Módulo 1 — Aula 2: Livro e API CRUD</h1>
+      <p>A Aula 1 deixou o Spring de pé e o H2 vazio. Agora nasce a entidade, a tabela e as rotas de livro.</p>
+      <div class="tldr">
+        <strong>TL;DR:</strong> você escreve o código na mão. Sem teste automático nesta aula. Pacote por funcionalidade: tudo de livro fica em <code>livro/</code>. No fim, a API cadastra, lista, busca, atualiza e apaga livro. Git e tag <code>aula-2</code> você faz.
+      </div>
+      <div class="progress" aria-hidden="true"><span id="bar"></span></div>
+      <p class="muted" id="progressLabel">Progresso desta aula: 0%</p>
+      <nav class="toc">
+        <a href="#ultima">Na última aula</a>
+        <a href="#plano">Plano completo</a>
+        <a href="#termos">Termos</a>
+        <a href="#ddd">DDD</a>
+        <a href="#pacotes">Onde criar</a>
+        <a href="#entidade">Entidade</a>
+        <a href="#dto">Records</a>
+        <a href="#repo">Repository</a>
+        <a href="#service">Service</a>
+        <a href="#api">Controller</a>
+        <a href="#erros">Erros</a>
+        <a href="#provar">Provar</a>
+        <a href="#git">GitHub</a>
+      </nav>
+    </header>
+
+    <section class="card" id="ultima">
+      <h2>⏪ Na última aula...</h2>
+      <p>A gente começou o projeto Spring. Criou no Initializr, colocou as dependências, separou a aula do código e subiu a aplicação. Aí configurou o H2, ligou o console e deixou o Hibernate com <code>ddl-auto=update</code>. No fim, o banco abriu, mas ainda sem tabela de livro. Fechou com commit, push e a tag <code>aula-1</code>.</p>
+    </section>
+
+    <section class="card" id="plano">
+      <h2>📋 Plano completo da Aula 2</h2>
+      <p class="muted">Um passo por vez. Só avance quando o de cima estiver feito.</p>
+      <ol class="plan">
+        <li><span class="num">1</span><div><strong>📖 Anotar os termos</strong><br /><span class="muted">Package-by-layer, package-by-feature e DDD. Fica fácil de pesquisar depois.</span></div><span class="badge now">agora</span></li>
+        <li><span class="num">2</span><div><strong>📁 Criar as pastas</strong><br /><span class="muted"><code>livro/</code> e <code>shared/</code> debaixo do pacote principal.</span></div><span class="badge now">agora</span></li>
+        <li><span class="num">3</span><div><strong>🧱 Entidade <code>Livro</code></strong><br /><span class="muted">Aí o <code>ddl-auto=update</code> cria a tabela no H2.</span></div><span class="badge now">agora</span></li>
+        <li><span class="num">4</span><div><strong>📦 Records de entrada e saída</strong><br /><span class="muted"><code>LivroRequest</code> e <code>LivroResponse</code>. A entidade não sai no JSON.</span></div><span class="badge next">depois</span></li>
+        <li><span class="num">5</span><div><strong>🗃️ Repository</strong><br /><span class="muted">O Spring Data fala com o banco.</span></div><span class="badge next">depois</span></li>
+        <li><span class="num">6</span><div><strong>⚙️ Service</strong><br /><span class="muted">Regras: ISBN repetido e livro inexistente.</span></div><span class="badge next">depois</span></li>
+        <li><span class="num">7</span><div><strong>🌐 Controller + erros</strong><br /><span class="muted">Rotas REST e JSON de erro.</span></div><span class="badge next">depois</span></li>
+        <li><span class="num">8</span><div><strong>👀 Provar na mão</strong><br /><span class="muted">H2 Console + curl. Sem teste automático nesta aula.</span></div><span class="badge next">depois</span></li>
+        <li><span class="num">9</span><div><strong>🏷️ Git e tag <code>aula-2</code></strong><br /><span class="muted">Você faz o commit, o push e a tag.</span></div><span class="badge next">depois</span></li>
+      </ol>
+      <div class="tip">💡 A <a href="index.html">Aula 1</a> continua no mesmo módulo. Esta página é só a Aula 2.</div>
+    </section>
+
+    <section class="card" id="termos">
+      <h2>📖 Passo 1 — Termos para não esquecer</h2>
+      <div class="ponte">Agora que a Aula 1 deixou o Spring de pé e o H2 vazio, podemos organizar o código. Antes de criar classe, vale guardar os nomes. Se um dia você esquecer, pesquisa por eles.</div>
+      <div class="faca">
+        <strong>Faça isso agora:</strong> leia este passo até o fim. Não crie pasta nem arquivo ainda.
+      </div>
+      <p>Esses nomes servem para pesquisar depois. O modelo antigo <strong>não morreu</strong>. O Spring Boot nunca aposentou <code>controller/</code>, <code>service/</code> e <code>repository/</code>.</p>
+
+      <h3>Package-by-layer</h3>
+      <p>Nome em português: <strong>pacote por camada</strong>. Também aparece como <em>layered packages</em> ou <em>technical packaging</em>.</p>
+      <pre>controller/
+service/
+repository/
+model/
+dto/</pre>
+      <p>Cada pasta é um <strong>papel técnico</strong>. Foi o padrão dos tutoriais Java EE e Spring por muitos anos. Continua válido, principalmente em sistema pequeno.</p>
+
+      <h3>Package-by-feature</h3>
+      <p>Nome em português: <strong>pacote por funcionalidade</strong>. Também aparece como <em>package by capability</em> ou <em>vertical slice</em>.</p>
+      <pre>livro/
+bibliotecario/
+leitor/
+ia/</pre>
+      <p>Cada pasta é um <strong>assunto do sistema</strong>. Dentro de <code>livro/</code> ainda existem entidade, repository, service e controller. As camadas continuam. Só mudou o jeito de agrupar.</p>
+
+      <table>
+        <thead><tr><th>Termo para pesquisar</th><th>O que significa</th></tr></thead>
+        <tbody>
+          <tr><td><code>package-by-layer</code></td><td>Pastas por papel: controller, service, repository.</td></tr>
+          <tr><td><code>package-by-feature</code></td><td>Pastas por assunto: livro, bibliotecário, leitor, IA.</td></tr>
+          <tr><td><code>layered architecture</code></td><td>A ideia das camadas. Controller fala com service, service fala com repository.</td></tr>
+          <tr><td><code>Spring Modulith</code></td><td>Projeto Spring para módulo por assunto, com fronteira mais rígida. Fica para mais pra frente.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Quem decidiu isso?</h3>
+      <p>Ninguém aposentou o pacote por camada. A documentação do Spring Boot só pede duas coisas: classe principal no pacote raiz, e nada de default package. O resto é organização.</p>
+      <p>O pacote por funcionalidade ganhou força quando os sistemas cresceram. Aí mudar “livro” deixava de ser um arquivo e virava caça em cinco pastas.</p>
+
+      <table>
+        <thead><tr><th>Quando</th><th>O que ficou comum</th></tr></thead>
+        <tbody>
+          <tr><td>Java EE e tutoriais Spring antigos</td><td>Pacote por camada.</td></tr>
+          <tr><td>2003</td><td>Eric Evans publica o livro de DDD. A ideia é organizar pelo domínio.</td></tr>
+          <tr><td>2010–2020</td><td>Apps grandes passam a preferir pasta por assunto.</td></tr>
+          <tr><td>~2022 em diante</td><td>Spring Modulith deixa o módulo por funcionalidade mais visível no mundo Spring.</td></tr>
+        </tbody>
+      </table>
+      <div class="faca"><strong>Faça isso agora:</strong> leia os três nomes da tabela: <code>package-by-layer</code>, <code>package-by-feature</code> e <code>layered architecture</code>. Depois marque o check.</div>
+      <label class="check"><input type="checkbox" data-step /> <span>Li os termos package-by-layer, package-by-feature e layered architecture.</span></label>
+    </section>
+
+    <section class="card" id="ddd">
+      <h2>🧭 Passo 1.1 — DDD, o que é, na prática</h2>
+      <div class="ponte">Agora que os dois jeitos de pasta ficaram claros, podemos ver de onde veio a ideia de juntar o código pelo assunto. Isso se chama DDD.</div>
+      <div class="faca"><strong>Faça isso agora:</strong> leia o que é DDD, quando começou e os 4 quadros práticos. Ainda não crie arquivo.</div>
+      <p><strong>DDD</strong> = <strong>Domain-Driven Design</strong>. Em português: desenho guiado pelo domínio.</p>
+      <p><strong>Domínio</strong> é o assunto do negócio. Aqui o domínio é biblioteca: livro, e mais pra frente talvez bibliotecário e leitor.</p>
+
+      <h3>Quando começou</h3>
+      <p>O nome ficou famoso com o livro <em>Domain-Driven Design</em>, de <strong>Eric Evans</strong>, publicado em <strong>2003</strong>. Antes disso já existia orientação a objeto. O DDD deu um jeito de o código falar a língua do negócio.</p>
+
+      <h3>Explicação rápida e prática</h3>
+      <div class="grid2">
+        <div class="mini"><strong>Fale a língua do sistema</strong><br /><span class="muted">A classe se chama <code>Livro</code>, não <code>BookEntityDTOHelper</code>. Título, autor e ISBN são palavras da biblioteca.</span></div>
+        <div class="mini"><strong>Junte o que muda junto</strong><br /><span class="muted">Tudo de livro fica perto: entidade, regra, rota. Não espalhe livro em cinco pastas distantes.</span></div>
+        <div class="mini"><strong>Regra fica no service</strong><br /><span class="muted">ISBN repetido não é trabalho do controller. O controller só recebe HTTP e devolve JSON.</span></div>
+        <div class="mini"><strong>Não precisa de DDD completo agora</strong><br /><span class="muted">Aggregate, evento de domínio e bounded context ficam para quando o sistema crescer.</span></div>
+      </div>
+      <div class="tip">💡 Neste curso usamos um DDD leve: nome certo, pasta por assunto e regra no service. Não vamos montar arquitetura hexagonal no Módulo 1.</div>
+      <div class="faca"><strong>Faça isso agora:</strong> feche este passo só depois de conseguir repetir: DDD = desenhar o código pelo assunto do negócio. Ficou famoso em 2003, com Eric Evans.</div>
+      <label class="check"><input type="checkbox" data-step /> <span>Li o DDD e sei repetir: domínio = assunto do negócio; 2003, Eric Evans.</span></label>
+    </section>
+
+    <section class="card" id="pacotes">
+      <h2>📁 Passo 2 — Criar as pastas <code>livro</code> e <code>shared</code></h2>
+      <div class="ponte">Agora que os termos e o DDD ficaram claros, podemos preparar o lugar das classes. Neste curso o código de livro fica em <code>livro/</code>. O que for comum fica em <code>shared/</code>.</div>
+      <div class="faca">
+        <strong>Faça isso agora:</strong>
+        <ol>
+          <li>Abra a pasta <code>src/main/java/com/alessandro/sistema_biblioteca_com_ia/</code>.</li>
+          <li>Crie a pasta <code>livro</code> dentro dela.</li>
+          <li>Crie a pasta <code>shared</code> no mesmo nível de <code>livro</code>.</li>
+          <li>Ainda <strong>não</strong> crie as classes. Só as duas pastas.</li>
+        </ol>
+      </div>
+      <p>A classe principal continua no pacote raiz. O Spring só enxerga o que está <strong>abaixo</strong> dela. Depois deste passo, as classes entram uma a uma, cada uma no seu arquivo.</p>
+      <pre>src/main/java/com/alessandro/sistema_biblioteca_com_ia/
+├── SistemaBibliotecaComIaApplication.java
+├── livro/
+│   ├── Livro.java
+│   ├── LivroRequest.java
+│   ├── LivroResponse.java
+│   ├── LivroRepository.java
+│   ├── LivroService.java
+│   ├── LivroController.java
+│   ├── LivroNaoEncontradoException.java
+│   └── IsbnJaCadastradoException.java
+└── shared/
+    └── ApiExceptionHandler.java</pre>
+
+      <table>
+        <thead><tr><th>Arquivo</th><th>Pasta</th><th>Para que serve</th></tr></thead>
+        <tbody>
+          <tr><td><code>Livro.java</code></td><td><code>livro/</code></td><td>Entidade. Vira a tabela no H2.</td></tr>
+          <tr><td><code>LivroRequest.java</code></td><td><code>livro/</code></td><td>JSON que chega no POST e no PUT.</td></tr>
+          <tr><td><code>LivroResponse.java</code></td><td><code>livro/</code></td><td>JSON que a API devolve.</td></tr>
+          <tr><td><code>LivroRepository.java</code></td><td><code>livro/</code></td><td>Salvar, buscar, apagar.</td></tr>
+          <tr><td><code>LivroService.java</code></td><td><code>livro/</code></td><td>Regras do CRUD.</td></tr>
+          <tr><td><code>LivroController.java</code></td><td><code>livro/</code></td><td>Rotas <code>/api/livros</code>.</td></tr>
+          <tr><td><code>ApiExceptionHandler.java</code></td><td><code>shared/</code></td><td>Transforma erro em JSON 400/404/409.</td></tr>
+        </tbody>
+      </table>
+
+      <p>Fluxo de uma chamada:</p>
+      <pre>HTTP → Controller → Service → Repository → H2
+                 ↓
+           LivroResponse</pre>
+      <div class="warnbox">⚠️ Controller não fala com repository. Entidade não sai no JSON. Quem entra e sai são os records.</div>
+      <div class="tip">💡 Sem Lombok nesta fase. Getter, setter e construtor na mão, para ver o que a entidade tem. Os records já nascem prontos: Java cria o resto.</div>
+      <div class="faca"><strong>Faça isso agora:</strong> confira no projeto se existem as pastas <code>livro</code> e <code>shared</code>. Se existirem, marque o check e vá para a entidade.</div>
+      <label class="check"><input type="checkbox" data-step /> <span>Criei as pastas <code>livro</code> e <code>shared</code> no pacote principal.</span></label>
+    </section>
+
+    <section class="card" id="entidade">
+      <h2>🧱 Passo 3 — Entidade <code>Livro</code></h2>
+      <div class="ponte">Agora que as pastas existem, podemos criar a primeira classe. A entidade <code>Livro</code> é o que o Hibernate usa para criar a tabela.</div>
+      <div class="faca">
+        <strong>Faça isso agora:</strong>
+        <ol>
+          <li>Crie o arquivo <code>Livro.java</code> dentro de <code>livro/</code>.</li>
+          <li>Escreva o código abaixo, na mão.</li>
+          <li>Suba a aplicação e rode <code>show tables;</code> no H2.</li>
+        </ol>
+      </div>
+      <div class="tip">💡 <strong>ISBN</strong> = International Standard Book Number. É o código que identifica um livro, tipo um CPF da obra. No cadastro ele é obrigatório e não pode repetir.</div>
+      <p>Arquivo:</p>
+      <p><code>src/main/java/com/alessandro/sistema_biblioteca_com_ia/livro/Livro.java</code></p>
+      <pre><button class="copy" type="button">copiar</button>package com.alessandro.sistema_biblioteca_com_ia.livro;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "livro")
+public class Livro {
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
+
+	@Column(nullable = false)
+	private String titulo;
+
+	@Column(nullable = false)
+	private String autor;
+
+	@Column(nullable = false, unique = true)
+	private String isbn;
+
+	@Column(nullable = false)
+	private Integer ano;
+
+	protected Livro() {
+	}
+
+	public Livro(String titulo, String autor, String isbn, Integer ano) {
+		this.titulo = titulo;
+		this.autor = autor;
+		this.isbn = isbn;
+		this.ano = ano;
+	}
+
+	public Long getId() {
+		return id;
+	}
+
+	public String getTitulo() {
+		return titulo;
+	}
+
+	public void setTitulo(String titulo) {
+		this.titulo = titulo;
+	}
+
+	public String getAutor() {
+		return autor;
+	}
+
+	public void setAutor(String autor) {
+		this.autor = autor;
+	}
+
+	public String getIsbn() {
+		return isbn;
+	}
+
+	public void setIsbn(String isbn) {
+		this.isbn = isbn;
+	}
+
+	public Integer getAno() {
+		return ano;
+	}
+
+	public void setAno(Integer ano) {
+		this.ano = ano;
+	}
+}</pre>
+      <table>
+        <thead><tr><th>Peça</th><th>O que faz</th></tr></thead>
+        <tbody>
+          <tr><td><code>@Entity</code></td><td>O Hibernate passa a cuidar desta classe.</td></tr>
+          <tr><td><code>@Table(name = "livro")</code></td><td>Nome da tabela no banco.</td></tr>
+          <tr><td><code>@Id</code> + <code>IDENTITY</code></td><td>O banco gera o id.</td></tr>
+          <tr><td>construtor vazio <code>protected</code></td><td>O JPA precisa dele para montar o objeto.</td></tr>
+          <tr><td><code>unique = true</code> no ISBN</td><td>O banco também impede ISBN repetido.</td></tr>
+        </tbody>
+      </table>
+      <div class="faca">
+        <strong>Faça isso agora:</strong> suba a aplicação de novo e abra o H2 Console.
+      </div>
+      <pre><button class="copy" type="button">copiar</button>cd "projeto java/sistema-biblioteca-com-ia"
+mvn spring-boot:run</pre>
+      <p>No H2 Console, rode <code>show tables;</code>. Agora deve aparecer <code>LIVRO</code>. No terminal, o <code>show-sql</code> mostra o <code>create table</code>.</p>
+      <label class="check"><input type="checkbox" data-step /> <span>Criei <code>Livro.java</code>, subi a aplicação e vi a tabela <code>LIVRO</code> no H2.</span></label>
+    </section>
+
+    <section class="card" id="dto">
+      <h2>📦 Passo 4 — Records de entrada e saída</h2>
+      <div class="ponte">Agora que a tabela <code>LIVRO</code> existe, podemos definir o JSON da API. A entidade fica no banco. Quem entra e sai na rota são os records.</div>
+      <div class="faca">
+        <strong>Faça isso agora:</strong> crie os dois arquivos abaixo dentro de <code>livro/</code> e escreva o código.
+      </div>
+      <p><strong>Record</strong> é um tipo Java feito para carregar dados. Você declara os campos; o Java cria construtor, leitura e igualdade. Combina com JSON.</p>
+
+      <h3>4.1 <code>LivroRequest</code></h3>
+      <p>Crie o arquivo: <code>livro/LivroRequest.java</code></p>
+      <pre><button class="copy" type="button">copiar</button>package com.alessandro.sistema_biblioteca_com_ia.livro;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
+public record LivroRequest(
+		@NotBlank String titulo,
+		@NotBlank String autor,
+		@NotBlank String isbn,
+		@NotNull Integer ano
+) {
+}</pre>
+
+      <h3>4.2 <code>LivroResponse</code></h3>
+      <p>Crie o arquivo: <code>livro/LivroResponse.java</code></p>
+      <pre><button class="copy" type="button">copiar</button>package com.alessandro.sistema_biblioteca_com_ia.livro;
+
+public record LivroResponse(
+		Long id,
+		String titulo,
+		String autor,
+		String isbn,
+		Integer ano
+) {
+	public static LivroResponse from(Livro livro) {
+		return new LivroResponse(
+				livro.getId(),
+				livro.getTitulo(),
+				livro.getAutor(),
+				livro.getIsbn(),
+				livro.getAno()
+		);
+	}
+}</pre>
+      <div class="tip">💡 <code>@NotBlank</code> recusa texto vazio. <code>@NotNull</code> recusa ano ausente. Isso só funciona se o controller usar <code>@Valid</code>.</div>
+      <div class="warnbox">⚠️ <code>@NotBlank</code> só vale para <code>String</code>. Se o <code>ano</code> (<code>Integer</code>) receber <code>@NotBlank</code>, o POST quebra com 500. No ano, use <code>@NotNull</code>.</div>
+      <div class="faca"><strong>Faça isso agora:</strong> confira se os dois arquivos existem em <code>livro/</code>. Depois marque o check.</div>
+      <label class="check"><input type="checkbox" data-step /> <span>Criei <code>LivroRequest.java</code> e <code>LivroResponse.java</code>.</span></label>
+    </section>
+
+    <section class="card" id="repo">
+      <h2>🗃️ Passo 5 — Repository</h2>
+      <div class="ponte">Agora que a entidade e os records existem, podemos ligar o Java no banco. O repository é quem salva, busca e apaga.</div>
+      <div class="faca"><strong>Faça isso agora:</strong> crie o arquivo <code>livro/LivroRepository.java</code> e escreva o código abaixo.</div>
+      <p>Arquivo: <code>livro/LivroRepository.java</code></p>
+      <pre><button class="copy" type="button">copiar</button>package com.alessandro.sistema_biblioteca_com_ia.livro;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface LivroRepository extends JpaRepository&lt;Livro, Long&gt; {
+
+	boolean existsByIsbn(String isbn);
+
+	boolean existsByIsbnAndIdNot(String isbn, Long id);
+}</pre>
+      <table>
+        <thead><tr><th>Método</th><th>Quem cria</th><th>Uso</th></tr></thead>
+        <tbody>
+          <tr><td><code>save</code>, <code>findById</code>, <code>findAll</code>, <code>delete</code></td><td>Spring Data</td><td>CRUD básico. Você não escreve SQL.</td></tr>
+          <tr><td><code>existsByIsbn</code></td><td>Spring Data, pelo nome</td><td>No cadastro: ISBN já existe?</td></tr>
+          <tr><td><code>existsByIsbnAndIdNot</code></td><td>Spring Data, pelo nome</td><td>Na atualização: outro livro já usa este ISBN?</td></tr>
+        </tbody>
+      </table>
+      <div class="tip">💡 Interface que estende <code>JpaRepository</code> não precisa de <code>@Repository</code>. O Spring Data acha a interface e cria a implementação. O <code>@Repository</code> fica para classe de banco escrita na mão.</div>
+      <div class="faca"><strong>Faça isso agora:</strong> confira se <code>LivroRepository.java</code> está em <code>livro/</code>. Depois marque o check.</div>
+      <label class="check"><input type="checkbox" data-step /> <span>Criei <code>LivroRepository.java</code>.</span></label>
+    </section>
+
+    <section class="card" id="service">
+      <h2>⚙️ Passo 6 — Service e exceções</h2>
+      <div class="ponte">Agora que o repository fala com o banco, podemos colocar as regras. ISBN repetido e livro inexistente ficam no service, não no controller.</div>
+      <div class="faca"><strong>Faça isso agora:</strong> crie os três arquivos abaixo, nesta ordem: as duas exceções e depois o service.</div>
+
+      <h3>6.1 Livro não encontrado</h3>
+      <p>Crie o arquivo: <code>livro/LivroNaoEncontradoException.java</code></p>
+      <pre><button class="copy" type="button">copiar</button>package com.alessandro.sistema_biblioteca_com_ia.livro;
+
+public class LivroNaoEncontradoException extends RuntimeException {
+
+	public LivroNaoEncontradoException(Long id) {
+		super("Livro nao encontrado: " + id);
+	}
+}</pre>
+
+      <h3>6.2 ISBN repetido</h3>
+      <p>Crie o arquivo: <code>livro/IsbnJaCadastradoException.java</code></p>
+      <pre><button class="copy" type="button">copiar</button>package com.alessandro.sistema_biblioteca_com_ia.livro;
+
+public class IsbnJaCadastradoException extends RuntimeException {
+
+	public IsbnJaCadastradoException(String isbn) {
+		super("ISBN ja cadastrado: " + isbn);
+	}
+}</pre>
+
+      <h3>6.3 Service</h3>
+      <p>Crie o arquivo: <code>livro/LivroService.java</code></p>
+      <pre><button class="copy" type="button">copiar</button>package com.alessandro.sistema_biblioteca_com_ia.livro;
+
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class LivroService {
+
+	private final LivroRepository livroRepository;
+
+	public LivroService(LivroRepository livroRepository) {
+		this.livroRepository = livroRepository;
+	}
+
+	@Transactional(readOnly = true)
+	public List&lt;LivroResponse&gt; listar() {
+		return livroRepository.findAll().stream()
+				.map(LivroResponse::from)
+				.toList();
+	}
+
+	@Transactional(readOnly = true)
+	public LivroResponse buscarPorId(Long id) {
+		return LivroResponse.from(buscarEntidade(id));
+	}
+
+	@Transactional
+	public LivroResponse criar(LivroRequest request) {
+		if (livroRepository.existsByIsbn(request.isbn())) {
+			throw new IsbnJaCadastradoException(request.isbn());
+		}
+		Livro livro = new Livro(request.titulo(), request.autor(), request.isbn(), request.ano());
+		return LivroResponse.from(livroRepository.save(livro));
+	}
+
+	@Transactional
+	public LivroResponse atualizar(Long id, LivroRequest request) {
+		Livro livro = buscarEntidade(id);
+		if (livroRepository.existsByIsbnAndIdNot(request.isbn(), id)) {
+			throw new IsbnJaCadastradoException(request.isbn());
+		}
+		livro.setTitulo(request.titulo());
+		livro.setAutor(request.autor());
+		livro.setIsbn(request.isbn());
+		livro.setAno(request.ano());
+		return LivroResponse.from(livro);
+	}
+
+	@Transactional
+	public void apagar(Long id) {
+		Livro livro = buscarEntidade(id);
+		livroRepository.delete(livro);
+	}
+
+	private Livro buscarEntidade(Long id) {
+		return livroRepository.findById(id)
+				.orElseThrow(() -&gt; new LivroNaoEncontradoException(id));
+	}
+}</pre>
+      <div class="tip">💡 Injeção pelo construtor. O Spring entrega o repository. Sem <code>@Autowired</code> no campo. Com um construtor só, o Spring injeta sozinho. <code>final</code> combina com isso: o repository nasce no construtor e não troca depois. Sem <code>final</code> também funciona; a aula usa <code>final</code>.</div>
+      <div class="tip">💡 No <code>atualizar</code>, o Hibernate grava sozinho no fim da transação, porque a entidade está gerenciada. Use <code>org.springframework.transaction.annotation.Transactional</code>. A do Jakarta não tem <code>readOnly</code>.</div>
+      <div class="faca"><strong>Faça isso agora:</strong> confira se os três arquivos estão em <code>livro/</code>. Depois marque o check.</div>
+      <label class="check"><input type="checkbox" data-step /> <span>Criei as duas exceções e o <code>LivroService.java</code>.</span></label>
+    </section>
+
+    <section class="card" id="api">
+      <h2>🌐 Passo 7 — Controller</h2>
+      <div class="ponte">Agora que o service tem as regras, podemos abrir as rotas. O controller recebe HTTP e chama o service. Ele não fala com o banco.</div>
+      <div class="faca"><strong>Faça isso agora:</strong> crie o arquivo <code>livro/LivroController.java</code> e escreva o código abaixo.</div>
+      <p>Arquivo: <code>livro/LivroController.java</code></p>
+      <pre><button class="copy" type="button">copiar</button>package com.alessandro.sistema_biblioteca_com_ia.livro;
+
+import java.net.URI;
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import jakarta.validation.Valid;
+
+@RestController
+@RequestMapping("/api/livros")
+public class LivroController {
+
+	private final LivroService livroService;
+
+	public LivroController(LivroService livroService) {
+		this.livroService = livroService;
+	}
+
+	@GetMapping
+	public List&lt;LivroResponse&gt; listar() {
+		return livroService.listar();
+	}
+
+	@GetMapping("/{id}")
+	public LivroResponse buscarPorId(@PathVariable Long id) {
+		return livroService.buscarPorId(id);
+	}
+
+	@PostMapping
+	public ResponseEntity&lt;LivroResponse&gt; criar(@Valid @RequestBody LivroRequest request) {
+		LivroResponse criado = livroService.criar(request);
+		return ResponseEntity.created(URI.create("/api/livros/" + criado.id())).body(criado);
+	}
+
+	@PutMapping("/{id}")
+	public LivroResponse atualizar(@PathVariable Long id, @Valid @RequestBody LivroRequest request) {
+		return livroService.atualizar(id, request);
+	}
+
+	@DeleteMapping("/{id}")
+	public ResponseEntity&lt;Void&gt; apagar(@PathVariable Long id) {
+		livroService.apagar(id);
+		return ResponseEntity.noContent().build();
+	}
+}</pre>
+      <table>
+        <thead><tr><th>Ação</th><th>Método</th><th>Rota</th><th>Sucesso</th></tr></thead>
+        <tbody>
+          <tr><td>Listar</td><td>GET</td><td><code>/api/livros</code></td><td>200</td></tr>
+          <tr><td>Buscar um</td><td>GET</td><td><code>/api/livros/{id}</code></td><td>200</td></tr>
+          <tr><td>Cadastrar</td><td>POST</td><td><code>/api/livros</code></td><td>201</td></tr>
+          <tr><td>Atualizar</td><td>PUT</td><td><code>/api/livros/{id}</code></td><td>200</td></tr>
+          <tr><td>Apagar</td><td>DELETE</td><td><code>/api/livros/{id}</code></td><td>204</td></tr>
+        </tbody>
+      </table>
+      <div class="faca"><strong>Faça isso agora:</strong> confira se <code>LivroController.java</code> está em <code>livro/</code>. Ainda falta o handler de erro. Depois marque o check.</div>
+      <label class="check"><input type="checkbox" data-step /> <span>Criei <code>LivroController.java</code>.</span></label>
+    </section>
+
+    <section class="card" id="erros">
+      <h2>🚨 Passo 7.1 — Handler de erro</h2>
+      <div class="ponte">Agora que as rotas existem, podemos transformar erro em JSON. Sem este arquivo, 404 e 400 saem feios ou quebrados.</div>
+      <div class="faca"><strong>Faça isso agora:</strong> crie o arquivo <code>shared/ApiExceptionHandler.java</code> e escreva o código abaixo.</div>
+      <p>Arquivo: <code>shared/ApiExceptionHandler.java</code></p>
+      <pre><button class="copy" type="button">copiar</button>package com.alessandro.sistema_biblioteca_com_ia.shared;
+
+import java.util.Map;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import com.alessandro.sistema_biblioteca_com_ia.livro.IsbnJaCadastradoException;
+import com.alessandro.sistema_biblioteca_com_ia.livro.LivroNaoEncontradoException;
+
+@RestControllerAdvice
+public class ApiExceptionHandler {
+
+	@ExceptionHandler(LivroNaoEncontradoException.class)
+	public ResponseEntity&lt;Map&lt;String, String&gt;&gt; naoEncontrado(LivroNaoEncontradoException ex) {
+		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("erro", ex.getMessage()));
+	}
+
+	@ExceptionHandler(IsbnJaCadastradoException.class)
+	public ResponseEntity&lt;Map&lt;String, String&gt;&gt; isbnRepetido(IsbnJaCadastradoException ex) {
+		return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("erro", ex.getMessage()));
+	}
+
+	@ExceptionHandler(MethodArgumentNotValidException.class)
+	public ResponseEntity&lt;Map&lt;String, String&gt;&gt; validacao(MethodArgumentNotValidException ex) {
+		String mensagem = ex.getBindingResult().getFieldErrors().stream()
+				.findFirst()
+				.map(erro -&gt; erro.getField() + ": " + erro.getDefaultMessage())
+				.orElse("dados invalidos");
+		return ResponseEntity.badRequest().body(Map.of("erro", mensagem));
+	}
+}</pre>
+      <table>
+        <thead><tr><th>Situação</th><th>HTTP</th></tr></thead>
+        <tbody>
+          <tr><td>JSON sem título, autor, ISBN ou ano</td><td>400</td></tr>
+          <tr><td>Id que não existe</td><td>404</td></tr>
+          <tr><td>ISBN repetido</td><td>409</td></tr>
+        </tbody>
+      </table>
+      <div class="faca"><strong>Faça isso agora:</strong> confira se <code>ApiExceptionHandler.java</code> está em <code>shared/</code>. Depois marque o check e vá provar a API.</div>
+      <label class="check"><input type="checkbox" data-step /> <span>Criei <code>ApiExceptionHandler.java</code>.</span></label>
+    </section>
+
+    <section class="card" id="provar">
+      <h2>👀 Passo 8 — Provar na mão</h2>
+      <div class="ponte">Agora que as classes estão no lugar, podemos provar se a API funciona. Sem teste automático nesta aula: você sobe o Spring e chama as rotas.</div>
+      <div class="faca"><strong>Faça isso agora:</strong> suba a aplicação e rode os curls abaixo, um por vez.</div>
+      <pre><button class="copy" type="button">copiar</button>cd "projeto java/sistema-biblioteca-com-ia"
+mvn spring-boot:run</pre>
+
+      <h3>8.1 Cadastrar</h3>
+      <pre><button class="copy" type="button">copiar</button>curl -i -X POST http://localhost:8080/api/livros \
+  -H "Content-Type: application/json" \
+  -d '{"titulo":"Dom Casmurro","autor":"Machado de Assis","isbn":"9788535910663","ano":1899}'</pre>
+      <p>Esperado: <code>201</code> e o JSON com <code>id</code>.</p>
+
+      <h3>8.2 Listar e buscar</h3>
+      <pre><button class="copy" type="button">copiar</button>curl -i http://localhost:8080/api/livros
+curl -i http://localhost:8080/api/livros/1</pre>
+
+      <h3>8.3 Atualizar</h3>
+      <pre><button class="copy" type="button">copiar</button>curl -i -X PUT http://localhost:8080/api/livros/1 \
+  -H "Content-Type: application/json" \
+  -d '{"titulo":"Dom Casmurro","autor":"Machado de Assis","isbn":"9788535910663","ano":1900}'</pre>
+
+      <h3>8.4 Erros combinados</h3>
+      <pre><button class="copy" type="button">copiar</button>curl -i http://localhost:8080/api/livros/999
+curl -i -X POST http://localhost:8080/api/livros \
+  -H "Content-Type: application/json" \
+  -d '{"titulo":"","autor":"Alguem","isbn":"123","ano":2020}'
+curl -i -X POST http://localhost:8080/api/livros \
+  -H "Content-Type: application/json" \
+  -d '{"titulo":"Outro","autor":"Alguem","isbn":"9788535910663","ano":2020}'</pre>
+      <p>Esperado: <code>404</code>, depois <code>400</code>, depois <code>409</code>.</p>
+
+      <h3>8.5 Apagar e olhar o H2</h3>
+      <pre><button class="copy" type="button">copiar</button>curl -i -X DELETE http://localhost:8080/api/livros/1</pre>
+      <p>No console: <a href="http://localhost:8080/h2-console" target="_blank" rel="noopener">http://localhost:8080/h2-console</a>, URL <code>jdbc:h2:mem:biblioteca</code>. Rode <code>select * from livro;</code>.</p>
+      <div class="warnbox">⚠️ H2 em memória zera quando a aplicação para. Cadastre de novo se reiniciar.</div>
+      <div class="faca"><strong>Faça isso agora:</strong> só marque o check depois de cadastrar, listar, atualizar, ver 404/400/409 e olhar a tabela no H2.</div>
+      <label class="check"><input type="checkbox" data-step /> <span>Cadastrei, listei, atualizei, vi os erros e conferi a tabela <code>LIVRO</code>.</span></label>
+    </section>
+
+    <section class="card" id="git">
+      <h2>🏷️ Passo 9 — Git e tag <code>aula-2</code></h2>
+      <div class="ponte">Agora que a API respondeu, podemos congelar esta aula. O Git continua na sua mão. Trabalho na <code>main</code>. A tag guarda o retrato da Aula 2.</div>
+      <div class="faca"><strong>Faça isso agora:</strong> rode os comandos abaixo, na ordem. Eu não faço o Git por você.</div>
+      <pre><button class="copy" type="button">copiar</button>git status
+git add .
+git status
+git commit -m "aula 2"
+git push origin main
+git tag aula-2
+git push origin aula-2</pre>
+      <div class="tip">💡 Para olhar o retrato desta aula depois: <code>git checkout aula-2</code>. Para voltar: <code>git checkout main</code>. O aviso de <code>detached HEAD</code> na tag é normal.</div>
+      <div class="faca"><strong>Faça isso agora:</strong> abra o GitHub e confira a <code>main</code> e a tag <code>aula-2</code>. Depois marque o check.</div>
+      <label class="check"><input type="checkbox" data-step /> <span>O GitHub já mostra a API e a tag <code>aula-2</code>.</span></label>
+    </section>
+
+    <section class="card">
+      <h2>✅ Checklist final desta aula</h2>
+      <label class="check"><input type="checkbox" data-step /> <span>Sei explicar package-by-layer, package-by-feature e DDD.</span></label>
+      <label class="check"><input type="checkbox" data-step /> <span>As classes estão em <code>livro/</code> e <code>shared/</code>.</span></label>
+      <label class="check"><input type="checkbox" data-step /> <span>A tabela <code>LIVRO</code> aparece no H2.</span></label>
+      <label class="check"><input type="checkbox" data-step /> <span>O CRUD responde nas rotas <code>/api/livros</code>.</span></label>
+      <label class="check"><input type="checkbox" data-step /> <span>Commit, push e tag <code>aula-2</code> feitos por você.</span></label>
+      <p class="ok" id="doneMsg" hidden>Aula 2 concluída. Módulo 1 fechado: API de livros no ar. IA fica para os módulos seguintes.</p>
+      <div class="stop">🛑 Flyway, MySQL, profiles, segurança, testes automáticos e IA ficam para mais pra frente.</div>
+    </section>
+
+    <footer>
+      Módulo 1 · Aula 2 · Sistema Biblioteca com IA ·
+      <a href="index.html">voltar para a Aula 1</a>
+    </footer>
+  </div>
+  <script>
+    const boxes = [...document.querySelectorAll("input[data-step]")];
+    const key = "modulo1-aula02-checks-v2";
+    const saved = JSON.parse(localStorage.getItem(key) || "[]");
+    boxes.forEach((box, i) => { box.checked = Boolean(saved[i]); });
+
+    function refresh() {
+      const done = boxes.filter(b => b.checked).length;
+      const pct = boxes.length ? Math.round((done / boxes.length) * 100) : 0;
+      document.getElementById("bar").style.width = pct + "%";
+      document.getElementById("progressLabel").textContent =
+        "Progresso desta aula: " + pct + "% (" + done + "/" + boxes.length + ")";
+      document.getElementById("doneMsg").hidden = done !== boxes.length;
+      localStorage.setItem(key, JSON.stringify(boxes.map(b => b.checked)));
+    }
+    boxes.forEach(b => b.addEventListener("change", refresh));
+    refresh();
+
+    document.querySelectorAll("pre").forEach(pre => {
+      const btn = pre.querySelector(".copy");
+      if (!btn) return;
+      btn.addEventListener("click", async () => {
+        const text = pre.innerText.replace(/^copiar\n/, "");
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = "copiado";
+          setTimeout(() => { btn.textContent = "copiar"; }, 1200);
+        } catch (e) {
+          btn.textContent = "selecione e copie";
+        }
+      });
+    });
+  </script>
+</body>
+</html>

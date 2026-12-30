@@ -1,0 +1,18 @@
+{
+  "version": "0.2",
+  "language": "pt-BR,pt,pt-PT,en",
+  "words": [
+    "alessandro",
+    "Alessandro",
+    "sistema",
+    "biblioteca",
+    "livro",
+    "Livro"
+  ],
+  "languageSettings": [
+    {
+      "languageId": "java",
+      "enabled": false
+    }
+  ]
+}

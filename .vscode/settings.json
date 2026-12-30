@@ -1,0 +1,35 @@
+{
+  "java.import.maven.enabled": true,
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "java.project.sourcePaths": [
+    "projeto java/sistema-biblioteca-com-ia/src/main/java",
+    "projeto java/sistema-biblioteca-com-ia/src/test/java"
+  ],
+  "java.project.outputPath": "projeto java/sistema-biblioteca-com-ia/target/classes",
+  "java.completion.enabled": true,
+  "java.completion.lazyResolveTextEdit.enabled": false,
+  "java.completion.importOrder": [
+    "java",
+    "javax",
+    "jakarta",
+    "org",
+    "com"
+  ],
+  "java.saveActions.organizeImports": true,
+  "editor.codeActionsOnSave": {
+    "source.organizeImports": "always"
+  },
+  "cursor.cpp.disabledLanguages": [
+    "java"
+  ],
+  "[java]": {
+    "editor.suggestSelection": "first",
+    "editor.acceptSuggestionOnEnter": "on",
+    "editor.tabCompletion": "on",
+    "editor.quickSuggestions": {
+      "other": true,
+      "comments": false,
+      "strings": false
+    }
+  }
+}
