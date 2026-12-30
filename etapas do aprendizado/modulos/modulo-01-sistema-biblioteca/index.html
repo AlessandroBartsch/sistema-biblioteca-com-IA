@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Módulo 1 — Aula 1: projeto Spring + H2</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --bg-2: #171e27;
+      --card: #1c2530;
+      --line: #2c3a4a;
+      --text: #e8eef5;
+      --muted: #9aabbd;
+      --accent: #3dd68c;
+      --accent-2: #6cb6ff;
+      --warn: #f0c14d;
+      --danger: #ff7b72;
+      --done: #2ea043;
+      --chip: #243140;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: radial-gradient(1200px 500px at 10% -10%, #1b3a2c 0%, transparent 50%), var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    a { color: var(--accent-2); }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 28px 20px 80px; }
+    header.hero {
+      background: linear-gradient(135deg, #1a2a22, #1c2530 55%, #1a2433);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 28px;
+      margin-bottom: 22px;
+    }
+    .kicker { color: var(--accent); font-weight: 700; letter-spacing: .04em; font-size: 13px; text-transform: uppercase; }
+    h1 { margin: 8px 0 10px; font-size: 30px; line-height: 1.2; }
+    h2 { margin: 0 0 12px; font-size: 22px; }
+    h3 { margin: 18px 0 8px; font-size: 17px; }
+    p { margin: 0 0 12px; }
+    .muted { color: var(--muted); }
+    .tldr {
+      background: #13261c;
+      border: 1px solid #245c3d;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 14px;
+    }
+    nav.toc {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin: 18px 0 8px;
+    }
+    nav.toc a {
+      text-decoration: none;
+      background: var(--chip);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    section.card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px;
+      margin: 16px 0;
+    }
+    .plan { list-style: none; padding: 0; margin: 0; }
+    .plan li {
+      display: grid;
+      grid-template-columns: 42px 1fr auto;
+      gap: 10px;
+      align-items: start;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .plan li:last-child { border-bottom: 0; }
+    .num {
+      width: 34px; height: 34px; border-radius: 10px;
+      display: grid; place-items: center;
+      background: #223044; font-weight: 700;
+    }
+    .badge {
+      font-size: 12px; font-weight: 700;
+      border-radius: 999px; padding: 4px 8px;
+      white-space: nowrap;
+    }
+    .badge.done { background: #16351f; color: #7ee2a8; }
+    .badge.now { background: #3a2e10; color: var(--warn); }
+    .badge.next { background: #1b2c40; color: var(--accent-2); }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 14px; }
+    th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: #223044; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    code { background: #10161d; padding: 1px 6px; border-radius: 6px; font-size: 13px; }
+    pre {
+      background: #0c1117;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      overflow: auto;
+      font-size: 13px;
+      position: relative;
+    }
+    .copy {
+      position: absolute; top: 8px; right: 8px;
+      background: #243140; color: var(--text);
+      border: 1px solid var(--line); border-radius: 8px;
+      padding: 4px 8px; cursor: pointer; font-size: 12px;
+    }
+    .ok { color: var(--accent); font-weight: 700; }
+    .warnbox, .tip, .stop {
+      border-radius: 12px; padding: 12px 14px; margin: 12px 0;
+    }
+    .warnbox { background: #2a2412; border: 1px solid #6a5720; }
+    .tip { background: #122433; border: 1px solid #2a4d6e; }
+    .stop { background: #2a1616; border: 1px solid #6e2a2a; }
+    .check { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0; }
+    .check input { margin-top: 4px; transform: scale(1.15); }
+    .progress {
+      height: 10px; background: #10161d; border-radius: 999px; overflow: hidden; margin: 10px 0 4px;
+    }
+    .progress > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #2ea043, #3dd68c); }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .mini {
+      background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+    }
+    footer { color: var(--muted); font-size: 13px; margin-top: 24px; }
+    @media (max-width: 760px) {
+      .grid2, .plan li { grid-template-columns: 1fr; }
+      h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="kicker">Curso na mão · Spring + IA · 30/12/2026</div>
+      <h1>📚 Módulo 1 — API completa da biblioteca</h1>
+      <p><strong>Aula 1</strong> — do tópico 1 ao 9: nascer o projeto Spring e já deixar o H2 configurado com Hibernate <code>ddl-auto</code>.</p>
+      <div class="tldr">
+        <strong>TL;DR:</strong> o Módulo 1 é a API completa. Esta aula sobe o projeto, configura o H2 e o <code>ddl-auto</code>. Entidade, CRUD e testes ficam na Aula 2. IA fica para os módulos seguintes, aí sim bem quebrada.
+      </div>
+      <div class="progress" aria-hidden="true"><span id="bar"></span></div>
+      <p class="muted" id="progressLabel">Progresso desta aula: 0%</p>
+      <nav class="toc">
+        <a href="#plano">Plano completo</a>
+        <a href="#ja-feito">Já feito</a>
+        <a href="#java">Java 25</a>
+        <a href="#initializr">Initializr</a>
+        <a href="#deps">Dependências</a>
+        <a href="#gerar">Gerar e copiar</a>
+        <a href="#conferir">Conferir</a>
+        <a href="#h2">H2 + ddl-auto</a>
+        <a href="#git">GitHub</a>
+        <a href="#depois">Próximas aulas</a>
+      </nav>
+    </header>
+
+    <section class="card" id="plano">
+      <h2>📋 Plano completo do Módulo 1</h2>
+      <p class="muted">Módulo 1 = API completa, separada em aulas. Hoje é só a Aula 1.</p>
+      <table>
+        <thead><tr><th>Aula</th><th>O que entra</th><th>Quando</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Aula 1</strong></td><td>Projeto Spring + H2 + Hibernate <code>ddl-auto</code></td><td>agora</td></tr>
+          <tr><td><strong>Aula 2</strong></td><td>Entidade Livro, repository, service, APIs CRUD e testes</td><td>depois</td></tr>
+        </tbody>
+      </table>
+      <p class="muted">Aula 1 — tópicos desta página:</p>
+      <ol class="plan">
+        <li><span class="num">1</span><div><strong>🧭 Entender o projeto</strong><br /><span class="muted">Biblioteca primeiro, IA depois. Um módulo por vez.</span></div><span class="badge done">feito</span></li>
+        <li><span class="num">2</span><div><strong>📁 Pasta local + GitHub + clone</strong><br /><span class="muted">O repositório já existe e foi clonado.</span></div><span class="badge done">feito</span></li>
+        <li><span class="num">3</span><div><strong>☕ Garantir Java 25</strong><br /><span class="muted">Spring Boot 4 pede Java 17+. Neste curso usamos 25.</span></div><span class="badge now">agora</span></li>
+        <li><span class="num">4</span><div><strong>🌱 Abrir o Spring Initializr</strong><br /><span class="muted">Preencher Maven, Java, nomes e pacote.</span></div><span class="badge now">agora</span></li>
+        <li><span class="num">5</span><div><strong>📦 Marcar as dependências</strong><br /><span class="muted">Web, JPA, H2, Validation e DevTools.</span></div><span class="badge now">agora</span></li>
+        <li><span class="num">6</span><div><strong>📥 Gerar e colocar em <code>projeto java/</code></strong><br /><span class="muted">O Spring fica separado da pasta da aula.</span></div><span class="badge now">agora</span></li>
+        <li><span class="num">7</span><div><strong>🔧 Conferir e subir a aplicação</strong><br /><span class="muted">Olhar o pom.xml e rodar na porta 8080.</span></div><span class="badge now">agora</span></li>
+        <li><span class="num">8</span><div><strong>💾 Configurar o H2 + <code>ddl-auto</code></strong><br /><span class="muted"><code>application.properties</code>, console e Hibernate.</span></div><span class="badge now">agora</span></li>
+        <li><span class="num">9</span><div><strong>📤 Commit e push</strong><br /><span class="muted">Mandar aula + projeto para o GitHub.</span></div><span class="badge now">agora</span></li>
+      </ol>
+    </section>
+
+    <section class="card" id="ja-feito">
+      <h2>✅ O que você já fez</h2>
+      <div class="grid2">
+        <div class="mini"><strong>1. Pasta local</strong><br /><span class="muted">Você criou a pasta do estudo na máquina.</span></div>
+        <div class="mini"><strong>2. Repo no GitHub</strong><br /><span class="muted"><a href="https://github.com/AlessandroBartsch/sistema-biblioteca-com-IA" target="_blank" rel="noopener">AlessandroBartsch/sistema-biblioteca-com-IA</a></span></div>
+        <div class="mini"><strong>3. Clone</strong><br /><span class="muted">A pasta atual já é o clone do repositório.</span></div>
+        <div class="mini"><strong>4. Arquivos iniciais</strong><br /><span class="muted"><code>README.md</code>, <code>LICENSE</code>, <code>.gitignore</code></span></div>
+      </div>
+      <p style="margin-top:14px">O repositório fica assim: aula de um lado, projeto Java do outro. Os dois vão para o GitHub.</p>
+      <pre>sistema-biblioteca-com-IA/          ← raiz do GitHub
+├── README.md
+├── LICENSE
+├── .gitignore
+├── etapas do aprendizado/
+│   └── modulos/
+│       └── modulo-01-sistema-biblioteca/   ← aulas (HTML)
+│           └── index.html                  ← você está aqui
+└── projeto java/                   ← só o projeto Spring
+    └── sistema-biblioteca-com-ia/
+        ├── pom.xml
+        ├── mvnw
+        └── src/</pre>
+      <div class="tip">💡 Esta aula <strong>não escreve o CRUD ainda</strong>. Primeiro o projeto Spring precisa existir e subir. Sem isso, entidade, banco e API não têm onde morar.</div>
+    </section>
+
+    <section class="card" id="java">
+      <h2>☕ Passo 3 — Java 25 (obrigatório neste curso)</h2>
+      <p>O Spring Initializr, conferido em 30/12/2026, gera <strong>Spring Boot 4.2.1</strong>, que pede <strong>Java 17 ou mais novo</strong>. Este curso usa <strong>Java 25</strong>.</p>
+      <div class="tip">💡 No Initializr o campo Java oferece <strong>17, 21, 25 e 27</strong>. O padrão do site ainda é <strong>17</strong>. A versão mais recente oferecida é <strong>27</strong>. Escolha <strong>25</strong>.</div>
+      <table>
+        <thead><tr><th>Onde</th><th>Versão</th><th>Serve para este curso?</th></tr></thead>
+        <tbody>
+          <tr><td>Mínimo do Spring Boot 4</td><td>Java 17</td><td>Sobe, mas o curso fica no 25</td></tr>
+          <tr><td>Curso</td><td>Java 25</td><td>Sim</td></tr>
+          <tr><td>Initializr (padrão)</td><td>Java 17</td><td>Troque para 25</td></tr>
+          <tr><td>Initializr (disponível)</td><td>17, 21, 25, 27</td><td>25 está na lista</td></tr>
+        </tbody>
+      </table>
+      <h3>3.1 Ver a versão atual</h3>
+      <pre><button class="copy" type="button">copiar</button>java -version</pre>
+      <p>O resultado precisa mostrar <code>25</code>. Se mostrar outra versão, ative o Java 25 no seu ambiente antes de continuar.</p>
+      <div class="warnbox">⚠️ No Initializr, escolha <strong>25</strong> no campo Java, mesmo que o site venha marcado em 17. O <code>pom.xml</code> gerado precisa ter <code>&lt;java.version&gt;25&lt;/java.version&gt;</code>.</div>
+      <label class="check"><input type="checkbox" data-step /> <span>Vi <code>java -version</code> mostrando 25.</span></label>
+    </section>
+
+    <section class="card" id="initializr">
+      <h2>🌱 Passo 4 — Spring Initializr, campo a campo</h2>
+      <p>Abra: <a href="https://start.spring.io" target="_blank" rel="noopener">https://start.spring.io</a></p>
+      <p>O Initializr <strong>não escreve o CRUD</strong>. Ele monta o esqueleto: <code>pom.xml</code>, classe principal, teste e <code>application.properties</code>, com versões que combinam entre si.</p>
+      <table>
+        <thead><tr><th>Campo</th><th>O que escolher</th><th>Por quê</th></tr></thead>
+        <tbody>
+          <tr><td>Project</td><td><strong>Maven</strong></td><td>Você já usa Maven no dia a dia (Fluig). O padrão do site é Gradle; troque.</td></tr>
+          <tr><td>Language</td><td><strong>Java</strong></td><td>O curso é Java.</td></tr>
+          <tr><td>Spring Boot</td><td><strong>4.2.1</strong> (ou a estável do dia)</td><td>Use a versão estável. Evite SNAPSHOT, M e RC.</td></tr>
+          <tr><td>Group</td><td><code>com.alessandro</code></td><td>Identificador do projeto, estilo pacote Java.</td></tr>
+          <tr><td>Artifact</td><td><code>sistema-biblioteca-com-ia</code></td><td>Nome curto, minúsculo, com hífen.</td></tr>
+          <tr><td>Name</td><td><code>sistema-biblioteca-com-ia</code></td><td>Pode repetir o artifact.</td></tr>
+          <tr><td>Description</td><td>Sistema biblioteca com IA - Modulo 1 CRUD de livros</td><td>Texto livre.</td></tr>
+          <tr><td>Package name</td><td><code>com.alessandro.biblioteca</code></td><td>Corrija na mão. Se deixar o automático, o hífen vira underline.</td></tr>
+          <tr><td>Packaging</td><td><strong>Jar</strong></td><td>Sobe sozinho com Tomcat embutido. War é para servidor externo.</td></tr>
+          <tr><td>Configuration</td><td><strong>Properties</strong> (se aparecer)</td><td>Arquivo <code>application.properties</code>, mais simples para começar.</td></tr>
+          <tr><td>Java</td><td><strong>25</strong></td><td>Igual ao Java que você ativou no terminal. O site oferece 17, 21, 25 e 27; o padrão é 17, então troque.</td></tr>
+        </tbody>
+      </table>
+      <div class="warnbox">⚠️ O site muda o padrão com o tempo. Se a versão do Boot não for exatamente 4.2.1, escolha a <strong>estável mais recente</strong> (sem SNAPSHOT). O restante dos campos continua igual.</div>
+      <label class="check"><input type="checkbox" data-step /> <span>Preenchi todos os campos acima no Initializr.</span></label>
+    </section>
+
+    <section class="card" id="deps">
+      <h2>📦 Passo 5 — Dependências do Módulo 1</h2>
+      <p>Clique em <strong>Add dependencies...</strong> (atalho <code>Ctrl + B</code>) e marque estas:</p>
+      <table>
+        <thead><tr><th>Nome no site</th><th>Grupo</th><th>Para que serve neste curso</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Spring Web</strong></td><td>Web</td><td>APIs REST: GET, POST, PUT, DELETE. No Boot 4 o jar gerado se chama <code>spring-boot-starter-webmvc</code>.</td></tr>
+          <tr><td><strong>Spring Data JPA</strong></td><td>SQL</td><td>Hibernate + repositórios. É daqui que vem o “salvar no banco”.</td></tr>
+          <tr><td><strong>H2 Database</strong></td><td>SQL</td><td>Banco em memória. Sobe junto com a aplicação, sem instalar MySQL.</td></tr>
+          <tr><td><strong>Validation</strong></td><td>I/O</td><td>Validar título, autor e ISBN antes de gravar.</td></tr>
+          <tr><td><strong>Spring Boot DevTools</strong></td><td>Developer Tools</td><td>Reinicia a aplicação quando você salva o código.</td></tr>
+        </tbody>
+      </table>
+      <div class="tip">💡 <strong>Lombok fica de fora nesta primeira versão.</strong> No começo vale escrever getter, setter e construtor na mão. Assim você vê o que a entidade realmente tem.</div>
+      <h3>O que deve aparecer no <code>pom.xml</code> depois de gerar</h3>
+      <p class="muted">Isto é o resultado real do Initializr com as escolhas desta aula (Boot 4.2.1 + Java 25):</p>
+      <pre>&lt;dependencies&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-h2console&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-data-jpa&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-validation&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-webmvc&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-devtools&lt;/artifactId&gt;
+        &lt;scope&gt;runtime&lt;/scope&gt;
+        &lt;optional&gt;true&lt;/optional&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;com.h2database&lt;/groupId&gt;
+        &lt;artifactId&gt;h2&lt;/artifactId&gt;
+        &lt;scope&gt;runtime&lt;/scope&gt;
+    &lt;/dependency&gt;
+    ...
+&lt;/dependencies&gt;</pre>
+      <div class="tip">💡 No Spring Boot 4, marcar <strong>H2 Database</strong> também traz <code>spring-boot-h2console</code>. Isso libera o console do banco no navegador, que vamos usar na aula do CRUD. Se o seu <code>pom.xml</code> tiver nomes um pouco diferentes, confie no arquivo gerado: o Initializr acerta as versões.</div>
+      <label class="check"><input type="checkbox" data-step /> <span>Marquei Spring Web, Spring Data JPA, H2 Database, Validation e DevTools.</span></label>
+    </section>
+
+    <section class="card" id="gerar">
+      <h2>📥 Passo 6 — Gerar e colocar em <code>projeto java/</code></h2>
+      <ol>
+        <li>No Initializr, clique em <strong>Generate</strong> (<code>Ctrl + Enter</code>).</li>
+        <li>O navegador baixa um <code>.zip</code>.</li>
+        <li>Descompacte o zip <strong>dentro</strong> de <code>projeto java/</code>.</li>
+        <li>Deixe a aula HTML onde está. Não misture <code>pom.xml</code> com o <code>index.html</code>.</li>
+      </ol>
+      <p>No terminal, um caminho possível:</p>
+      <pre><button class="copy" type="button">copiar</button># 1) entre na pasta do repositório clonado
+# 2) descompacte o zip dentro de "projeto java"
+unzip sistema-biblioteca-com-ia.zip -d "projeto java"</pre>
+      <div class="warnbox">⚠️ O <code>pom.xml</code> fica em <code>projeto java/sistema-biblioteca-com-ia/</code>, não na raiz do repositório. A raiz guarda o curso. A pasta <code>projeto java</code> guarda só o Spring.</div>
+      <h3>O que deve existir depois da cópia</h3>
+      <pre>sistema-biblioteca-com-IA/
+├── README.md
+├── LICENSE
+├── .gitignore
+├── etapas do aprendizado/
+│   └── modulos/
+│       └── modulo-01-sistema-biblioteca/
+│           └── index.html
+└── projeto java/
+    └── sistema-biblioteca-com-ia/
+        ├── .gitignore
+        ├── mvnw
+        ├── mvnw.cmd
+        ├── pom.xml
+        ├── .mvn/wrapper/maven-wrapper.properties
+        ├── src/main/java/com/alessandro/biblioteca/SistemaBibliotecaComIaApplication.java
+        ├── src/main/resources/application.properties
+        └── src/test/java/com/alessandro/biblioteca/SistemaBibliotecaComIaApplicationTests.java</pre>
+      <h3>Dois <code>.gitignore</code></h3>
+      <p>A raiz do repositório continua com o <code>.gitignore</code> de Java. Dentro do projeto Spring fica o <code>.gitignore</code> que veio no zip. Ele começa assim:</p>
+      <pre>HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/</pre>
+      <p>O arquivo <code>.zip</code> não precisa ir para o GitHub. O <code>.gitignore</code> da raiz já ignora <code>*.zip</code>.</p>
+      <label class="check"><input type="checkbox" data-step /> <span>O <code>pom.xml</code> está em <code>projeto java/sistema-biblioteca-com-ia/</code>.</span></label>
+    </section>
+
+    <section class="card" id="conferir">
+      <h2>🔧 Passo 7 — Conferir os arquivos e subir a aplicação</h2>
+      <h3>7.1 Abrir e só olhar</h3>
+      <table>
+        <thead><tr><th>Arquivo</th><th>O que procurar</th></tr></thead>
+        <tbody>
+          <tr><td><code>pom.xml</code></td><td><code>java.version</code> = 25, Boot 4.2.1, as 5 dependências.</td></tr>
+          <tr><td><code>SistemaBibliotecaComIaApplication.java</code></td><td>Anotação <code>@SpringBootApplication</code> e o método <code>main</code>.</td></tr>
+          <tr><td><code>application.properties</code></td><td>Neste passo ainda pode estar só com <code>spring.application.name</code>. O H2 entra no passo 8, nesta mesma aula.</td></tr>
+          <tr><td><code>SistemaBibliotecaComIaApplicationTests.java</code></td><td>Teste <code>contextLoads</code>: prova que o Spring consegue iniciar.</td></tr>
+        </tbody>
+      </table>
+      <h3>7.2 Classe principal gerada</h3>
+      <pre>package com.alessandro.biblioteca;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class SistemaBibliotecaComIaApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(SistemaBibliotecaComIaApplication.class, args);
+	}
+
+}</pre>
+      <h3>7.3 Rodar</h3>
+      <pre><button class="copy" type="button">copiar</button>java -version
+cd "projeto java/sistema-biblioteca-com-ia"
+mvn spring-boot:run</pre>
+      <p class="muted">Se o Maven não estiver instalado, use o wrapper do projeto: <code>./mvnw spring-boot:run</code>. No Linux/macOS, se o arquivo não executar, rode antes <code>chmod +x mvnw</code>.</p>
+      <p>Sucesso = a aplicação sobe e fica escutando em <code>http://localhost:8080</code>. Ainda <strong>não existe API de livros</strong>. Abrir o navegador nessa porta pode mostrar página de erro 404. Isso é esperado agora: o servidor está vivo, as rotas vêm depois.</p>
+      <p>Para parar: <code>Ctrl + C</code> no terminal.</p>
+      <h3>7.4 Rodar o teste gerado</h3>
+      <pre><button class="copy" type="button">copiar</button>cd "projeto java/sistema-biblioteca-com-ia"
+mvn test</pre>
+      <p>O teste <code>contextLoads</code> precisa passar. Se falhar por versão de Java, volte ao passo 3 e ative o Java 25.</p>
+      <div class="stop">🛑 Se aparecer erro de versão de Java, classe não encontrada ou porta 8080 ocupada, pare aqui e resolva. Não avance para o CRUD com o projeto sem subir.</div>
+      <label class="check"><input type="checkbox" data-step /> <span>A aplicação subiu com <code>mvn spring-boot:run</code>.</span></label>
+      <label class="check"><input type="checkbox" data-step /> <span>O comando <code>mvn test</code> passou.</span></label>
+    </section>
+
+    <section class="card" id="h2">
+      <h2>💾 Passo 8 — Configurar o H2 e o Hibernate <code>ddl-auto</code></h2>
+      <p>O H2 já veio no <code>pom.xml</code>. Falta dizer ao Spring <strong>qual banco usar</strong> e <strong>o que o Hibernate faz com as tabelas</strong>. Isso fica em <code>src/main/resources/application.properties</code>.</p>
+      <div class="tip">💡 Sem entidade ainda não existe tabela <code>LIVRO</code>. Neste passo o banco só precisa <strong>conectar</strong> e o console precisa <strong>abrir</strong>. A tabela aparece na Aula 2, quando criarmos a entidade.</div>
+
+      <h3>8.1 Abrir o arquivo</h3>
+      <p>Arquivo: <code>projeto java/sistema-biblioteca-com-ia/src/main/resources/application.properties</code></p>
+      <p>Deixe o conteúdo assim:</p>
+      <pre><button class="copy" type="button">copiar</button>spring.application.name=sistema-biblioteca-com-ia
+
+# H2 em memoria: o banco vive enquanto a aplicacao estiver rodando
+spring.datasource.url=jdbc:h2:mem:biblioteca
+spring.datasource.driver-class-name=org.h2.Driver
+spring.datasource.username=sa
+spring.datasource.password=
+
+# Console web do H2: so para estudo local
+spring.h2.console.enabled=true
+spring.h2.console.path=/h2-console
+
+# Hibernate: atualiza o schema a partir das entidades
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true</pre>
+
+      <h3>8.2 O que cada bloco faz</h3>
+      <table>
+        <thead><tr><th>Propriedade</th><th>Valor</th><th>Significado</th></tr></thead>
+        <tbody>
+          <tr><td><code>jdbc:h2:mem:biblioteca</code></td><td>memória</td><td>Banco chamado <code>biblioteca</code>. Some quando a aplicação para. Não precisa instalar MySQL.</td></tr>
+          <tr><td><code>username=sa</code></td><td>sa</td><td>Usuário padrão do H2.</td></tr>
+          <tr><td><code>password=</code></td><td>vazio</td><td>Senha padrão do H2 em estudo local.</td></tr>
+          <tr><td><code>h2.console.enabled=true</code></td><td>ligado</td><td>Abre uma página para ver o banco no navegador.</td></tr>
+          <tr><td><code>ddl-auto=update</code></td><td>update</td><td>O Hibernate olha as entidades e cria ou ajusta as tabelas.</td></tr>
+          <tr><td><code>show-sql=true</code></td><td>ligado</td><td>Mostra o SQL no terminal. Ajuda a ver o que o Hibernate fez.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>8.3 Hibernate <code>ddl-auto</code> — o que cada valor faz</h3>
+      <p><code>ddl-auto</code> diz se o Hibernate mexe no schema do banco quando a aplicação sobe. Schema = tabelas, colunas e tipos.</p>
+      <table>
+        <thead><tr><th>Valor</th><th>O que acontece</th><th>Quando usar</th></tr></thead>
+        <tbody>
+          <tr><td><code>none</code></td><td>Não mexe em tabela nenhuma.</td><td>Quando o banco já é controlado por script ou Flyway.</td></tr>
+          <tr><td><code>validate</code></td><td>Só confere se entidade e tabela batem. Não cria nada.</td><td>Ambiente mais controlado.</td></tr>
+          <tr><td><code>update</code></td><td>Cria tabela nova e adiciona coluna nova. Não apaga coluna antiga.</td><td>Estudo e desenvolvimento. É o deste curso.</td></tr>
+          <tr><td><code>create</code></td><td>Apaga e recria as tabelas ao subir.</td><td>Teste descartável. Perde dados.</td></tr>
+          <tr><td><code>create-drop</code></td><td>Cria ao subir e apaga ao desligar.</td><td>Teste automático.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>8.3.1 Por que produção usa <code>validate</code> ou <code>none</code></h3>
+      <p>No estudo, <code>update</code> ajuda: você cria a entidade e a tabela aparece. Em produção o banco já tem dados reais. Aí o Hibernate <strong>não deve improvisar</strong> mudança de tabela sozinho.</p>
+      <table>
+        <thead><tr><th>Valor</th><th>O que é</th><th>Por que usar</th><th>O que ele não faz</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>validate</code></td>
+            <td>Conferente. Na subida, compara cada entidade Java com a tabela do banco: nome, coluna, tipo.</td>
+            <td>Se alguém esquecer uma coluna ou o banco estiver diferente do código, a aplicação <strong>nem sobe</strong>. O erro aparece cedo, antes de gravar dado errado.</td>
+            <td>Não cria tabela. Não adiciona coluna. Não apaga nada. Se faltar a tabela <code>LIVRO</code>, a aplicação falha.</td>
+          </tr>
+          <tr>
+            <td><code>none</code></td>
+            <td>Mãos quietas. O Hibernate usa o banco do jeito que ele já está. Não confere e não altera.</td>
+            <td>Quando outra ferramenta é a dona do schema: script SQL, DBA ou migration. O Java só lê e grava dados.</td>
+            <td>Não avisa se entidade e tabela estão diferentes. Se faltar coluna, o erro pode aparecer só na hora do SELECT ou INSERT.</td>
+          </tr>
+          <tr>
+            <td><code>update</code></td>
+            <td>Ajudante. Se a entidade ganhou campo novo, tenta criar tabela ou coluna.</td>
+            <td>Estudo e desenvolvimento, para não escrever CREATE TABLE na mão a cada mudança.</td>
+            <td>Não é seguro em produção: pode deixar coluna velha, não desfaz mudança e o schema fica sem histórico.</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="tip">💡 <strong>Migration</strong> é um arquivo versionado que muda o banco de propósito: “versão 1 cria LIVRO”, “versão 2 adiciona ISBN”. Flyway é uma ferramenta que aplica essas migrations. Aí o <code>ddl-auto</code> fica em <code>validate</code> ou <code>none</code>, e o Hibernate para de inventar tabela.</div>
+      <div class="warnbox">⚠️ Neste curso usamos <code>update</code>. Em produção o comum é <code>validate</code> ou <code>none</code>, com migration. Flyway, produção e troca de H2 por MySQL a gente vê mais pra frente.</div>
+
+      <h3>8.4 Subir de novo e abrir o console</h3>
+      <pre><button class="copy" type="button">copiar</button>cd "projeto java/sistema-biblioteca-com-ia"
+mvn spring-boot:run</pre>
+      <p>No log, procure algo como <code>H2 console available at '/h2-console'</code>.</p>
+      <p>Abra: <a href="http://localhost:8080/h2-console" target="_blank" rel="noopener">http://localhost:8080/h2-console</a></p>
+      <table>
+        <thead><tr><th>Campo da tela</th><th>Valor</th></tr></thead>
+        <tbody>
+          <tr><td>JDBC URL</td><td><code>jdbc:h2:mem:biblioteca</code></td></tr>
+          <tr><td>User Name</td><td><code>sa</code></td></tr>
+          <tr><td>Password</td><td>deixe vazio</td></tr>
+        </tbody>
+      </table>
+      <p>Clique em <strong>Connect</strong>. A tela abre. Ainda <strong>não vai ter tabela de livros</strong>. Isso é esperado: a entidade entra na Aula 2.</p>
+      <div class="tip">💡 A JDBC URL da tela precisa ser <strong>igual</strong> à do <code>application.properties</code>. Se ficar o padrão <code>jdbc:h2:~/test</code>, você entra em outro banco.</div>
+      <div class="warnbox">⚠️ No Spring Boot 4 o console só funciona com a dependência <code>spring-boot-h2console</code> e com aplicação web. O seu <code>pom.xml</code> já tem o H2 console. Se <code>/h2-console</code> der 404, confira se a aplicação é web (Thymeleaf puxa web; o ideal da API continua sendo Spring Web).</div>
+      <div class="stop">🛑 Console do H2 é ferramenta de estudo. Mais pra frente, quando falarmos de ambiente de verdade, ele fica desligado.</div>
+      <label class="check"><input type="checkbox" data-step /> <span>Salvei o <code>application.properties</code> com H2 e <code>ddl-auto=update</code>.</span></label>
+      <label class="check"><input type="checkbox" data-step /> <span>Entrei no H2 Console com a URL <code>jdbc:h2:mem:biblioteca</code>.</span></label>
+    </section>
+
+    <section class="card" id="git">
+      <h2>📤 Passo 9 — Colocar a Aula 1 no GitHub</h2>
+      <p>Só faça commit quando a aplicação tiver subido <strong>e</strong> o H2 Console tiver aberto. O GitHub recebe o repositório inteiro: aulas + pasta <code>projeto java</code>.</p>
+      <p>O curso fica na <code>main</code>. No fim de cada aula entra uma <strong>tag</strong>. A tag congela o retrato daquela aula. Quem clona continua pegando o mais novo.</p>
+      <pre><button class="copy" type="button">copiar</button># entre na pasta do repositório clonado
+git status
+git add .
+git status
+git commit -m "aula 1"
+git push origin main
+git tag aula-1
+git push origin aula-1</pre>
+      <p>Depois abra o GitHub e confira: <code>etapas do aprendizado/modulos/modulo-01-sistema-biblioteca/</code>, <code>projeto java/sistema-biblioteca-com-ia/</code>, o <code>CHANGELOG.md</code> e a tag <code>aula-1</code>.</p>
+      <div class="tip">💡 Eu não faço o commit por você neste curso. A ideia é você executar cada comando e ver o que ele muda. Para ver o código como estava no fim desta aula: <code>git checkout aula-1</code>. Para voltar ao trabalho atual: <code>git checkout main</code>.</div>
+      <label class="check"><input type="checkbox" data-step /> <span>O GitHub já mostra o projeto Spring e a tag <code>aula-1</code>.</span></label>
+    </section>
+
+    <section class="card" id="depois">
+      <h2>📚 Aula 2 — API completa (ainda não fazer)</h2>
+      <p>O H2 já ficou nesta aula. Na Aula 2 o Módulo 1 fecha o CRUD, sem quebrar cada peça básica em um módulo novo:</p>
+      <ol class="plan">
+        <li><span class="num">1</span><div><strong>🧱 Entidade <code>Livro</code></strong><br /><span class="muted">id, título, autor, isbn, ano. Aí o <code>ddl-auto=update</code> cria a tabela.</span></div><span class="badge next">depois</span></li>
+        <li><span class="num">2</span><div><strong>🗃️ Repository + Service + Controller</strong><br /><span class="muted">CRUD e rotas REST.</span></div><span class="badge next">depois</span></li>
+        <li><span class="num">3</span><div><strong>🧪 Testar a API</strong><br /><span class="muted">curl ou Postman, H2 Console e testes.</span></div><span class="badge next">depois</span></li>
+        <li><span class="num">4</span><div><strong>✅ Fechar o Módulo 1</strong><br /><span class="muted">API de livros funcionando. IA entra nos módulos seguintes, bem quebrada.</span></div><span class="badge next">depois</span></li>
+      </ol>
+      <div class="tip">💡 Coisas que <strong>não</strong> entram agora e vamos ver mais pra frente: Flyway, MySQL, profiles, segurança e IA.</div>
+      <h3>Prévia das APIs que vamos construir depois</h3>
+      <table>
+        <thead><tr><th>Ação</th><th>Método</th><th>Rota</th></tr></thead>
+        <tbody>
+          <tr><td>Cadastrar livro</td><td>POST</td><td><code>/api/livros</code></td></tr>
+          <tr><td>Listar livros</td><td>GET</td><td><code>/api/livros</code></td></tr>
+          <tr><td>Buscar um livro</td><td>GET</td><td><code>/api/livros/{id}</code></td></tr>
+          <tr><td>Atualizar livro</td><td>PUT</td><td><code>/api/livros/{id}</code></td></tr>
+          <tr><td>Apagar livro</td><td>DELETE</td><td><code>/api/livros/{id}</code></td></tr>
+        </tbody>
+      </table>
+      <div class="stop">🛑 Pare nesta aula quando o H2 Console abrir e o código estiver no GitHub. A Aula 2 começa pela entidade <code>Livro</code>.</div>
+    </section>
+
+    <section class="card">
+      <h2>✅ Checklist final desta aula</h2>
+      <label class="check"><input type="checkbox" data-step /> <span>Java 25 ativo no terminal.</span></label>
+      <label class="check"><input type="checkbox" data-step /> <span>Projeto gerado no Initializr com Maven + as 5 dependências.</span></label>
+      <label class="check"><input type="checkbox" data-step /> <span>Projeto Spring está em <code>projeto java/</code>, separado da aula.</span></label>
+      <label class="check"><input type="checkbox" data-step /> <span><code>mvn spring-boot:run</code> subiu na porta 8080.</span></label>
+      <label class="check"><input type="checkbox" data-step /> <span>H2 Console abriu com <code>jdbc:h2:mem:biblioteca</code>.</span></label>
+      <label class="check"><input type="checkbox" data-step /> <span>Commit e push feitos por você.</span></label>
+      <p class="ok" id="doneMsg" hidden>Aula 1 concluída. Pode pedir a Aula 2: entidade Livro e API CRUD.</p>
+    </section>
+
+    <footer>
+      Módulo 1 · Aula 1 · Sistema Biblioteca com IA · material de estudo local ·
+      <a href="https://start.spring.io" target="_blank" rel="noopener">start.spring.io</a>
+    </footer>
+  </div>
+  <script>
+    const boxes = [...document.querySelectorAll("input[data-step]")];
+    const key = "modulo1-aula01-checks-v2";
+    const saved = JSON.parse(localStorage.getItem(key) || "[]");
+    boxes.forEach((box, i) => { box.checked = Boolean(saved[i]); });
+
+    function refresh() {
+      const done = boxes.filter(b => b.checked).length;
+      const pct = boxes.length ? Math.round((done / boxes.length) * 100) : 0;
+      document.getElementById("bar").style.width = pct + "%";
+      document.getElementById("progressLabel").textContent =
+        "Progresso desta aula: " + pct + "% (" + done + "/" + boxes.length + ")";
+      document.getElementById("doneMsg").hidden = done !== boxes.length;
+      localStorage.setItem(key, JSON.stringify(boxes.map(b => b.checked)));
+    }
+    boxes.forEach(b => b.addEventListener("change", refresh));
+    refresh();
+
+    document.querySelectorAll("pre").forEach(pre => {
+      const btn = pre.querySelector(".copy");
+      if (!btn) return;
+      btn.addEventListener("click", async () => {
+        const text = pre.innerText.replace(/^copiar\n/, "");
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = "copiado";
+          setTimeout(() => { btn.textContent = "copiar"; }, 1200);
+        } catch (e) {
+          btn.textContent = "selecione e copie";
+        }
+      });
+    });
+  </script>
+</body>
+</html>
