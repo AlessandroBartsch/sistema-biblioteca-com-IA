@@ -9,13 +9,234 @@ Regra do repositório público: HTML, README e este changelog não levam caminho
 
 ---
 
+## 30/12/2026 — Aula 3 fechada (Módulo 2, Aula 1)
+
+### Situação
+- Aula 3 concluída no estudo: mapa da integração de LLM, sem código Java.
+- É a Aula 1 do Módulo 2. A tag desta aula é `aula-3`.
+- O Módulo 2 continua aberto. A próxima aula começa o código.
+- Commit, push e tag `aula-3` ficam com o aluno.
+
+### Isso muda o jeito de criar o curso?
+- Não. Fechar aula continua o mesmo: material conferido, changelog, Git na mão do aluno.
+
+### Checklist da Aula 3
+
+| Passo | O que era | Estado |
+|------|-----------|--------|
+| 1 | Ver onde estamos | feito no material |
+| 2 | Nome: integração de LLM, e os dois sentidos de “IA embarcada” | feito no material |
+| 3 | Separar API de livros e IA | feito no material |
+| 4 | Termos: LLM, prompt, tool, RAG, Langfuse | feito no material |
+| 5 | Mapa das libs | feito no material |
+| 6 | Ordem: chamada, chat, tools. RAG e Langfuse depois | feito no material |
+| 7 | O que fica para depois | feito no material |
+| 8 | Provar com as próprias palavras | prova desta aula |
+| 9 | Commit, push e tag `aula-3` | o aluno faz na mão |
+
+### O que a Aula 3 entregou
+- HTML do mapa: `etapas do aprendizado/modulos/modulo-02-integracao-de-llm/index.html`.
+- Nome do módulo: integração de LLM. “IA embarcada” ficou como termo de pesquisa.
+- Destino escrito: chat na aplicação e alguns métodos de livro como tools.
+- Ordem: BOM + starter, `ChatClient` e rota, HTML mínimo, tools. RAG e Langfuse depois.
+- Prova da primeira resposta: curl ou Insomnia. Chat: HTML mínimo, depois que a rota responde.
+- Projeto Java intacto. Sem Spring AI no `pom.xml`. Sem chave no Git.
+
+### Etapas a mais que entraram nesta aula
+
+Estas coisas não estavam no primeiro rascunho. Entraram no caminho, porque o estudo pediu.
+
+#### 1. Mapa das libs antes do código
+- O aluno pediu a geralzona: o que entra, para que serve, e a ordem do que já dá para ver funcionar.
+
+#### 2. Nome pesquisável
+- “IA embarcada” abriu o estudo. O nome que ficou é integração de LLM.
+
+#### 3. Destino sem pular o básico
+- Chat e tools ficam no mapa. O primeiro passo continua sendo o modelo devolver texto.
+
+#### 4. Ferramenta de prova
+- curl ou Insomnia mostram o HTTP. HTML mínimo entra quando o objetivo for o chat.
+
+### Estado atual
+- A API de livros do Módulo 1 continua no ar, como na tag `aula-2`.
+- A Aula 3 é só o mapa. Git da aula ainda não foi feito.
+- Próxima aula: BOM + starter do Google AI Studio.
+
+### Próximo passo
+- Aluno: commit, push e tag `aula-3`.
+- Depois: Módulo 2, Aula 2, com código.
+
+---
+
+## 30/12/2026 — Prova: curl, Insomnia e HTML mínimo
+
+### Pedido
+- Saber se o chat ganha um HTML mínimo.
+- Ou se a prova fica no terminal ou no Insomnia.
+- Escolher o caminho melhor para ver e entender a fundo.
+
+### Isso muda o jeito de criar o curso?
+- Sim. A ferramenta de prova combina com o que a aula quer mostrar.
+
+### Decisões
+- Primeira resposta do modelo: curl ou Insomnia.
+- Chat: HTML mínimo, depois que a rota já responde.
+- O HTML não substitui a primeira prova.
+- Ainda não há front pronto. Esta aula continua sendo o mapa.
+
+### Feito
+- A Aula 1 do Módulo 2 ganhou o quadro de como provar.
+- Regras guardaram o momento.
+
+---
+
+## 30/12/2026 — Destino: chat e tools. Antes, o básico
+
+### Pedido
+- No fim, tools. Talvez Langfuse depois.
+- No começo, definir alguns métodos como tools e chamar por um chat na aplicação.
+- Saber se havia algo mais básico antes disso.
+
+### Isso muda o jeito de criar o curso?
+- Sim. O destino do aluno não vira o primeiro passo. Antes, entra o básico que faz a peça seguinte funcionar.
+
+### Decisões
+- Destino: chat na aplicação e alguns métodos de livro como tools.
+- Antes: BOM, starter, `ChatClient` e uma resposta de texto.
+- Depois do chat: tools.
+- RAG e Langfuse ficam mais pra frente.
+- Tool chama método. RAG busca texto. Não são a mesma peça.
+
+### Feito
+- A Aula 1 do Módulo 2 ganhou a ordem nova.
+- README e regras guardaram o momento.
+
+---
+
+## 30/12/2026 — Regras: o momento do nome, não só a palavra
+
+### Pedido
+- Se a IA entendesse o porquê do pedido, a dúvida, a ajuda e o que mudou depois, tirar insight para as regras.
+- O arquivo de regras é vivo. Guarda ideia e momento. Não só troca escrita.
+
+### Isso muda o jeito de criar o curso?
+- Sim. A regra passa a guardar o momento da dúvida, não só o texto final.
+
+### O insight
+- O aluno não pediu só um nome novo.
+- A dúvida era: esse nome é meu, ou o mercado usa? A busca vai achar o assunto certo?
+- A ajuda separou nome do estudo e nome aceito.
+- A troca para integração de LLM foi a decisão. A regra precisa guardar o porquê.
+
+### Feito
+- `REGRAS_CRIACAO_DE_CURSO.md` ganhou o momento “IA embarcada” e as regras de nome pesquisável.
+- Os fechamentos anteriores tinham tratado a conversa como troca de palavra. Este registro corrige isso.
+
+---
+
+## 30/12/2026 — Nome do Módulo 2: integração de LLM
+
+### Pedido
+- Trocar o nome “IA embarcada” para integração de LLM.
+
+### Isso muda o jeito de criar o curso?
+- Não. É o nome deste módulo. O método continua o mesmo.
+
+### Decisões
+- O Módulo 2 passa a se chamar integração de LLM.
+- A pasta virou `modulo-02-integracao-de-llm`.
+- “IA embarcada” fica só como termo de pesquisa, no sentido de IA no aparelho.
+
+### Feito
+- Aula, README, regras e links da Aula 2 atualizados.
+
+---
+
+## 30/12/2026 — Termo: IA embarcada e integração de LLM
+
+### Pedido
+- Saber se “IA embarcada” é termo do aluno ou do mercado.
+- Saber quais termos são mais aceitos.
+
+### Isso muda o jeito de criar o curso?
+- Não. Dúvida de conteúdo vira explicação na aula.
+
+### Decisões
+- O nome “IA embarcada” veio do estudo do aluno. O mercado também usa.
+- Em português, o sentido mais comum é IA no aparelho: chip, sensor, carro.
+- Neste curso, o trabalho é integração de LLM no serviço Spring.
+- A pasta do módulo, naquele momento, ainda era `modulo-02-ia-embarcada`. O nome foi trocado depois.
+
+### Feito
+- A Aula 1 do Módulo 2 passou a explicar os dois sentidos e os termos mais aceitos.
+
+---
+
+## 30/12/2026 — Módulo 2, Aula 1: mapa das libs de IA
+
+### Pedido
+- Mostrar o que vai precisar adicionar: libs e imports.
+- Dizer, por cima, para que cada peça serve.
+- Uma geralzona primeiro.
+- Depois entrar mais fundo, uma coisa por vez.
+- O que já der para colocar e ver funcionar, a gente faz.
+
+### Isso muda o jeito de criar o curso?
+- Sim. Antes de entrar fundo no código, a aula mostra o mapa das peças: o que já existe, o que entra, para que serve, e a ordem do que já dá para ver funcionar.
+- A regra entrou em `REGRAS_CRIACAO_DE_CURSO.md`.
+
+### Decisões
+- Spring AI **2.1.1**, porque combina com Spring Boot 4.2.1.
+- Primeira chamada: `spring-ai-bom` + um starter de modelo + `ChatClient`.
+- O starter escolhido é o do Google AI Studio: `spring-ai-starter-model-google-genai`.
+- A chave fica fora do Git.
+- RAG, vector store de verdade, memória e MCP ficam depois.
+- Esta aula continua sem mexer no `pom.xml`. O código começa na próxima.
+
+### Feito
+- A Aula 1 do Módulo 2 ganhou o mapa das libs e a ordem.
+- README e regras atualizados.
+
+---
+
+## 30/12/2026 — Módulo 2, Aula 1: conceito de IA embarcada
+
+### Pedido
+- Seguir para a próxima aula, depois da Aula 2.
+- A próxima peça é o Módulo 2: primeira aula de IA.
+- Esta primeira aula é só o conceito. Sem código.
+
+### Isso muda o jeito de criar o curso?
+- Não. Continua um módulo por vez, aula em HTML, aluno na mão, Git na mão do aluno.
+- A quebra maior da IA já estava nas regras. Esta aula só começa essa quebra.
+
+### Decisões
+- A terceira aula do curso é o Módulo 2, Aula 1.
+- Tema: o que é IA embarcada neste sistema.
+- Sem Java novo, sem dependência de IA, sem curl.
+- A prova é explicar com as próprias palavras.
+- A tag desta aula é `aula-3`, na ordem do curso.
+
+### Feito
+- Criada a pasta `etapas do aprendizado/modulos/modulo-02-ia-embarcada/`.
+- Criado o HTML `index.html` dessa aula.
+- README, regras e este changelog apontam para o Módulo 2.
+- Git da Aula 2 já estava feito: commit `aula 2` e tag `aula-2`.
+
+### Ainda na mão do aluno
+- Estudar a aula de conceito.
+- Commit, push e tag `aula-3`.
+
+---
+
 ## 30/12/2026 — Módulo 1 fechado
 
 ### Situação
 - Módulo 1 concluído no estudo: API de livros no ar, CRUD provado na mão.
 - Aula 1: projeto Spring + H2.
 - Aula 2: entidade, repository, service, controller, erros e prova com curl + H2.
-- Commit, push e tag `aula-2` ficam com o aluno. A aula pede o Git na mão.
+- Commit, push e tag `aula-2` já foram feitos pelo aluno.
 - IA, Flyway, MySQL, profiles, segurança e testes automáticos continuam para depois.
 
 ### Checklist da Aula 2
@@ -30,7 +251,7 @@ Regra do repositório público: HTML, README e este changelog não levam caminho
 | 6 | Service e exceções | feito |
 | 7 | Controller e handler de erro | feito |
 | 8 | Prova com curl + H2 | feito |
-| 9 | Commit, push e tag `aula-2` | o aluno faz na mão |
+| 9 | Commit, push e tag `aula-2` | feito pelo aluno |
 
 ### O que o Módulo 1 entregou
 - Projeto Spring Boot em `projeto java/sistema-biblioteca-com-ia`.
@@ -88,11 +309,10 @@ Estas coisas não estavam no primeiro rascunho. Entraram no caminho, porque o es
 ### Estado atual
 - A API de livros responde.
 - H2 em memória zera quando a aplicação para.
-- Git da Aula 2 ainda é o aluno quem faz.
+- Git da Aula 2 feito: commit `aula 2` e tag `aula-2` na `main`.
 
 ### Próximo passo
-- Aluno: commit, push e tag `aula-2`.
-- Depois: módulos de IA, bem quebrados.
+- Módulos de IA, bem quebrados.
 - Flyway, MySQL, profiles, segurança e testes automáticos: mais pra frente.
 
 ---
@@ -548,6 +768,7 @@ sistema-biblioteca-com-IA/
 
 ## Ainda não feito
 
-- Commit, push e tag `aula-2` (o aluno faz na mão).
-- Módulos de IA.
+- Commit, push e tag `aula-3` (o aluno faz na mão).
+- Módulo 2, Aula 2: BOM + starter do Google AI Studio, e o código da primeira chamada.
+- Chat HTML, tools, RAG e Langfuse: depois da primeira resposta.
 - Flyway, MySQL, profiles, segurança e testes automáticos: mais pra frente.

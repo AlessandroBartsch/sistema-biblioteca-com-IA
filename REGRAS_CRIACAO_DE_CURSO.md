@@ -18,6 +18,7 @@ Se mudar, esta regra entra aqui. Depois o conteúdo já escrito é ajustado, se 
 - Ensinar passo a passo, na mão.
 - Deixar o aluno saber o que vem pela frente.
 - Guardar o que já foi aprendido, para não esquecer.
+- Guardar o momento da dúvida: por que o aluno perguntou, e o que mudou depois.
 - Separar aula, código e histórico.
 - Poder reusar o método em outro curso.
 
@@ -32,6 +33,7 @@ Se mudar, esta regra entra aqui. Depois o conteúdo já escrito é ajustado, se 
 5. O Módulo 1 virou a API completa, partida em aulas.
 6. A Aula 1 nasceu o projeto Spring e configurou o H2.
 7. A Aula 2 ensina entidade, CRUD e a prova na mão.
+8. O Módulo 2 começa a integração de LLM. A primeira aula é o mapa, sem código. Essa aula é a terceira do curso. A tag é `aula-3`.
 
 O básico que o aluno já conhece **não** vira vários módulos.
 A quebra maior fica para a parte difícil, neste caso a IA.
@@ -90,7 +92,8 @@ Neste curso:
 
 - Módulo 1, Aula 1: nascer o Spring e ligar o H2.
 - Módulo 1, Aula 2: livro, CRUD e prova na mão.
-- Módulos seguintes: IA, bem quebrada.
+- Módulo 2, Aula 1: integração de LLM, mapa das libs e ordem. Sem código. Tag `aula-3`.
+- Aulas seguintes do Módulo 2: IA, bem quebrada.
 - Assuntos possíveis depois: bibliotecário e leitor.
 - Empréstimo **não** faz parte deste projeto.
 
@@ -125,6 +128,9 @@ Certo: mandar criar as pastas, dizer o caminho, e só então o check.
 - Frase curta.
 - Termo novo ganha nome, significado e, se ajudar, quando surgiu.
 - Termo técnico fica anotado para pesquisar depois.
+- O nome que o aluno trouxe pode abrir o estudo. Não precisa ser o nome final.
+- Se o termo tiver dois sentidos, a aula mostra os dois e diz qual este curso usa.
+- O nome do módulo precisa ser pesquisável. Se a busca cair em outro assunto, o nome está ruim.
 - Não dizer que um modelo “morreu” se ele só deixou de ser o escolhido.
 - Explicar o porquê, não só o comando.
 
@@ -144,6 +150,10 @@ Certo: mandar criar as pastas, dizer o caminho, e só então o check.
 - Records entram quando o JSON aparecer, com explicação.
 - Teste automático só entra se o objetivo daquela etapa for teste.
 - Se o objetivo for a API, a prova pode ser curl + console do banco.
+- A ferramenta de prova combina com o que a aula quer mostrar.
+- Terminal ou Insomnia mostram o pedido e a resposta HTTP.
+- HTML mínimo entra quando o objetivo for a tela, como um chat.
+- A tela não substitui a primeira prova da rota.
 
 ---
 
@@ -219,11 +229,12 @@ Data no formato **DD/MM/YYYY**.
 
 1. Ler este arquivo antes de mudar aula, README ou changelog.
 2. Em todo pedido, perguntar se isso vira regra de curso.
-3. Se virar, atualizar este arquivo.
-4. Ajustar o conteúdo já escrito quando a regra nova pedir.
-5. Não inventar módulo, assunto ou prova que o aluno não pediu.
-6. Não colocar dado pessoal no material público.
-7. Não fazer Git no lugar do aluno.
+3. Se o pedido parecer só uma troca de palavra, procurar a dúvida por trás.
+4. Se virar regra, atualizar este arquivo com a ideia e o momento, não só o texto novo.
+5. Ajustar o conteúdo já escrito quando a regra nova pedir.
+6. Não inventar módulo, assunto ou prova que o aluno não pediu.
+7. Não colocar dado pessoal no material público.
+8. Não fazer Git no lugar do aluno.
 
 ---
 
@@ -241,12 +252,20 @@ Estas regras saíram do próprio desenvolvimento. Ficam aqui para o próximo cur
 8. Cada passo tem transição, **Faça isso agora** e check honesto.
 9. Termo novo fica anotado para pesquisar depois.
 10. Dúvida do aluno vira explicação na aula, se for conteúdo.
-11. Falha pontual do aluno **não** vira regra da aula, se ele pedir para não colocar.
-12. Repositório público sem dado da máquina.
-13. Changelog vivo, e fechamento descrito no fim do módulo.
-14. Git na mão do aluno. Tag por aula. Sem branch longa.
-15. Prova da etapa combina com o objetivo: se não for teste, não empurrar TDD.
-16. Domínio do projeto manda nos exemplos. Não inventar assunto de outro sistema.
+11. Antes de entrar fundo no código, a aula mostra o mapa das peças: o que já existe, o que entra, para que serve, e a ordem do que já dá para ver funcionar.
+12. Falha pontual do aluno **não** vira regra da aula, se ele pedir para não colocar.
+13. Repositório público sem dado da máquina.
+14. Changelog vivo, e fechamento descrito no fim do módulo.
+15. Git na mão do aluno. Tag por aula. Sem branch longa.
+16. Prova da etapa combina com o objetivo: se não for teste, não empurrar TDD.
+17. Domínio do projeto manda nos exemplos. Não inventar assunto de outro sistema.
+18. O nome que o aluno usou no começo é ponto de partida. Não é sentença.
+19. Termo com dois sentidos entra na aula com os dois sentidos.
+20. Nome de módulo precisa levar a uma busca útil.
+21. Troca de nome não é só reescrever a palavra. Atualiza aula, pasta, README, links e deixa o nome antigo como termo de pesquisa.
+22. Este arquivo guarda o momento: a dúvida, o porquê, a ajuda e a decisão.
+23. O destino do aluno não vira o primeiro passo. Antes, entra o básico que faz a peça seguinte funcionar.
+24. Prova da rota: curl ou Insomnia. Prova do chat: HTML mínimo, depois que a rota já responde.
 
 ---
 
@@ -254,9 +273,92 @@ Estas regras saíram do próprio desenvolvimento. Ficam aqui para o próximo cur
 
 Quando o aluno pedir melhoria de ensino, organização, linguagem ou material:
 
-1. Atualizar esta regra.
-2. Atualizar a aula ou o README, se o conteúdo atual ficou velho.
-3. Registrar no changelog.
+1. Entender a dúvida, não só a frase.
+2. Atualizar esta regra com a ideia e o momento.
+3. Atualizar a aula ou o README, se o conteúdo atual ficou velho.
+4. Registrar no changelog.
 
 Este documento cresce junto com o curso.
 Não precisa nascer completo. Precisa ficar verdadeiro.
+Não é só um lugar para trocar palavra. É o caderno do método.
+
+---
+
+## 13. Momento: o nome “IA embarcada”
+
+Este bloco guarda um momento do curso, para o próximo curso não repetir só a troca da palavra.
+
+### O que o aluno pediu
+- Saber se “IA embarcada” era termo dele ou do mercado.
+- Saber quais nomes são mais aceitos.
+- Depois, mudar o módulo para integração de LLM.
+- Por fim, pediu que esta regra guardasse o insight, não só a palavra nova.
+
+### A dúvida por trás
+- O aluno não queria um apelido interno.
+- Queria um nome que outra pessoa reconheça, e que uma busca ache o assunto certo.
+
+### O que a ajuda fez
+- Separou o nome do estudo e o nome do mercado.
+- Mostrou que, em português, “IA embarcada” cai muito em chip, câmera e carro.
+- Apontou o nome mais preciso para este trabalho: integração de LLM.
+- O aluno decidiu o nome novo.
+
+### O que mudou depois
+- Módulo, pasta, aula, README e links passaram a dizer integração de LLM.
+- “IA embarcada” ficou na aula como termo de pesquisa, com o outro sentido.
+
+### A regra que ficou
+- Nome inicial do aluno abre o estudo.
+- Nome final precisa ser claro, aceito e pesquisável.
+- Quando o nome muda, muda o material inteiro, e a regra guarda o porquê.
+
+---
+
+## 14. Momento: tools, chat e o básico antes
+
+### O que o aluno pediu
+- No fim, criar tools.
+- Um chat dentro da aplicação, chamando essas tools.
+- Langfuse mais pra frente.
+- No começo, já definir alguns métodos como tools.
+- Depois perguntou se havia algo mais básico antes.
+
+### A dúvida por trás
+- O aluno já via o destino.
+- Queria saber se dava para começar pelo destino, ou se faltava uma base.
+
+### O que a ajuda fez
+- Separou destino e primeiro passo.
+- Mostrou a ordem: chamada do modelo, chat, tools.
+- Deixou RAG e Langfuse para depois.
+- Explicou: tool é método que o modelo pede. Sem a chamada funcionando, não há a quem entregar a ferramenta.
+
+### A regra que ficou
+- Destino escrito no mapa, desde cedo.
+- Primeiro passo = a peça mais básica que já dá para ver funcionar.
+- Observação, como Langfuse, entra quando já existe chamada para observar.
+
+---
+
+## 15. Momento: terminal, Insomnia ou HTML
+
+### O que o aluno pediu
+- Saber se fazemos um HTML mínimo para o chat.
+- Ou se a prova fica no terminal, no Insomnia, ou no front.
+- Queria o caminho melhor para ver e entender a fundo.
+
+### A dúvida por trás
+- O chat é o destino visível.
+- A dúvida era qual ferramenta ensina melhor, não qual é mais bonita.
+
+### O que a ajuda fez
+- Separou ver o HTTP e ver a conversa.
+- curl e Insomnia mostram pedido, status e resposta.
+- HTML mínimo mostra o uso do chat.
+- A tela entra depois que a rota já responde.
+
+### A regra que ficou
+- Primeira prova da integração: curl ou Insomnia.
+- Chat: HTML mínimo, só campo, botão e resposta.
+- Cada ferramenta entra na aula em que ela ensina o ponto certo.

@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Módulo 2 — Aula 1: integração de LLM</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --bg-2: #171e27;
+      --card: #1c2530;
+      --line: #2c3a4a;
+      --text: #e8eef5;
+      --muted: #9aabbd;
+      --accent: #3dd68c;
+      --accent-2: #6cb6ff;
+      --warn: #f0c14d;
+      --danger: #ff7b72;
+      --done: #2ea043;
+      --chip: #243140;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: radial-gradient(1200px 500px at 10% -10%, #1b3a2c 0%, transparent 50%), var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    a { color: var(--accent-2); }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 28px 20px 80px; }
+    header.hero {
+      background: linear-gradient(135deg, #1a2a22, #1c2530 55%, #1a2433);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 28px;
+      margin-bottom: 22px;
+    }
+    .kicker { color: var(--accent); font-weight: 700; letter-spacing: .04em; font-size: 13px; text-transform: uppercase; }
+    h1 { margin: 8px 0 10px; font-size: 30px; line-height: 1.2; }
+    h2 { margin: 0 0 12px; font-size: 22px; }
+    h3 { margin: 18px 0 8px; font-size: 17px; }
+    p { margin: 0 0 12px; }
+    .muted { color: var(--muted); }
+    .tldr {
+      background: #13261c;
+      border: 1px solid #245c3d;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 14px;
+    }
+    nav.toc {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin: 18px 0 8px;
+    }
+    nav.toc a {
+      text-decoration: none;
+      background: var(--chip);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    section.card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px;
+      margin: 16px 0;
+    }
+    .plan { list-style: none; padding: 0; margin: 0; }
+    .plan li {
+      display: grid;
+      grid-template-columns: 42px 1fr auto;
+      gap: 10px;
+      align-items: start;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .plan li:last-child { border-bottom: 0; }
+    .num {
+      width: 34px; height: 34px; border-radius: 10px;
+      display: grid; place-items: center;
+      background: #223044; font-weight: 700;
+    }
+    .badge {
+      font-size: 12px; font-weight: 700;
+      border-radius: 999px; padding: 4px 8px;
+      white-space: nowrap;
+    }
+    .badge.done { background: #16351f; color: #7ee2a8; }
+    .badge.now { background: #3a2e10; color: var(--warn); }
+    .badge.next { background: #1b2c40; color: var(--accent-2); }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 14px; }
+    th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: #223044; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    code { background: #10161d; padding: 1px 6px; border-radius: 6px; font-size: 13px; }
+    pre {
+      background: #0c1117;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      overflow: auto;
+      font-size: 13px;
+      position: relative;
+    }
+    .copy {
+      position: absolute; top: 8px; right: 8px;
+      background: #243140; color: var(--text);
+      border: 1px solid var(--line); border-radius: 8px;
+      padding: 4px 8px; cursor: pointer; font-size: 12px;
+    }
+    .ok { color: var(--accent); font-weight: 700; }
+    .warnbox, .tip, .stop, .ponte, .faca {
+      border-radius: 12px; padding: 12px 14px; margin: 12px 0;
+    }
+    .warnbox { background: #2a2412; border: 1px solid #6a5720; }
+    .tip { background: #122433; border: 1px solid #2a4d6e; }
+    .stop { background: #2a1616; border: 1px solid #6e2a2a; }
+    .ponte { background: #1a2430; border: 1px solid #34506c; }
+    .faca { background: #13261c; border: 1px solid #245c3d; }
+    .faca ol { margin: 8px 0 0 18px; padding: 0; }
+    .check { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0; }
+    .check input { margin-top: 4px; transform: scale(1.15); }
+    .progress {
+      height: 10px; background: #10161d; border-radius: 999px; overflow: hidden; margin: 10px 0 4px;
+    }
+    .progress > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #2ea043, #3dd68c); }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .mini {
+      background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+    }
+    footer { color: var(--muted); font-size: 13px; margin-top: 24px; }
+    @media (max-width: 760px) {
+      .grid2, .plan li { grid-template-columns: 1fr; }
+      h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="kicker">Curso na mão · Spring + IA · 30/12/2026</div>
+      <h1>🧠 Módulo 2 — Aula 1: integração de LLM</h1>
+      <p>Esta é a terceira aula do curso. O Módulo 1 fechou a API de livros. Agora o serviço passa a chamar um modelo de linguagem. Esta aula é só o mapa. Sem código.</p>
+      <div class="tldr">
+        <strong>TL;DR:</strong> o destino é um chat na aplicação, chamando alguns métodos de livro como tools. Antes disso, o básico: o serviço precisa conseguir falar com o modelo e devolver texto. Esta aula é só o mapa.
+      </div>
+      <div class="progress" aria-hidden="true"><span id="bar"></span></div>
+      <p class="muted" id="progressLabel">Progresso desta aula: 0%</p>
+      <nav class="toc">
+        <a href="#ultima">Na última aula</a>
+        <a href="#plano">Plano completo</a>
+        <a href="#lugar">Onde estamos</a>
+        <a href="#conceito">Integração de LLM</a>
+        <a href="#api">API e IA</a>
+        <a href="#termos">Termos</a>
+        <a href="#libs">Libs</a>
+        <a href="#ordem">Ordem</a>
+        <a href="#depois">O que fica depois</a>
+        <a href="#provar">Provar</a>
+        <a href="#git">GitHub</a>
+      </nav>
+    </header>
+
+    <section class="card" id="ultima">
+      <h2>⏪ Na última aula...</h2>
+      <p>A gente fechou o Módulo 1. Criou a entidade <code>Livro</code>, as pastas <code>livro/</code> e <code>shared/</code>, o CRUD e os erros. Provou com curl e H2. No fim, a tabela ficou vazia depois do delete, e a tag <code>aula-2</code> foi para o GitHub.</p>
+    </section>
+
+    <section class="card" id="plano">
+      <h2>📋 Plano completo desta aula</h2>
+      <p class="muted">Um passo por vez. Só avance quando o de cima estiver feito.</p>
+      <ol class="plan">
+        <li><span class="num">1</span><div><strong>🗺️ Ver onde estamos</strong><br /><span class="muted">Módulo 1 fechado. Esta é a Aula 1 do Módulo 2.</span></div><span class="badge now">agora</span></li>
+        <li><span class="num">2</span><div><strong>🧠 Entender integração de LLM</strong><br /><span class="muted">O nome deste módulo, e por que não é “IA embarcada”.</span></div><span class="badge now">agora</span></li>
+        <li><span class="num">3</span><div><strong>📚 Separar API e IA</strong><br /><span class="muted">O que o CRUD já faz, e o que a IA ainda não faz.</span></div><span class="badge next">depois</span></li>
+        <li><span class="num">4</span><div><strong>📖 Anotar os termos</strong><br /><span class="muted">LLM, prompt, modelo. RAG fica anotado para depois.</span></div><span class="badge next">depois</span></li>
+        <li><span class="num">5</span><div><strong>📦 Ver o mapa das libs</strong><br /><span class="muted">O que já está no projeto, o que entra, e para que cada peça serve.</span></div><span class="badge next">depois</span></li>
+        <li><span class="num">6</span><div><strong>🪜 Ver a ordem</strong><br /><span class="muted">Uma coisa por vez. Primeiro o que já dá para ver funcionar.</span></div><span class="badge next">depois</span></li>
+        <li><span class="num">7</span><div><strong>🛑 Ver o que não entra agora</strong><br /><span class="muted">Código, chave, RAG e produção ficam para as próximas aulas.</span></div><span class="badge next">depois</span></li>
+        <li><span class="num">8</span><div><strong>👀 Provar com as próprias palavras</strong><br /><span class="muted">Sem curl e sem Java nesta aula.</span></div><span class="badge next">depois</span></li>
+        <li><span class="num">9</span><div><strong>🏷️ Git e tag <code>aula-3</code></strong><br /><span class="muted">Você faz o commit, o push e a tag.</span></div><span class="badge next">depois</span></li>
+      </ol>
+    </section>
+
+    <section class="card" id="lugar">
+      <h2>🗺️ Passo 1 — Onde estamos</h2>
+      <div class="ponte">Agora que a API de livros responde, podemos olhar o próximo módulo. O curso continua um módulo por vez.</div>
+      <table>
+        <thead><tr><th>Peça</th><th>Nome neste curso</th><th>Estado</th></tr></thead>
+        <tbody>
+          <tr><td>Módulo 1, Aula 1</td><td>Projeto Spring + H2</td><td>feita</td></tr>
+          <tr><td>Módulo 1, Aula 2</td><td>Livro e API CRUD</td><td>feita</td></tr>
+          <tr><td>Módulo 2, Aula 1</td><td>Integração de LLM</td><td>esta aula</td></tr>
+          <tr><td>Tag desta aula</td><td><code>aula-3</code></td><td>no fim, você faz</td></tr>
+        </tbody>
+      </table>
+      <div class="tip">💡 A tag segue a ordem do curso: <code>aula-1</code>, <code>aula-2</code>, <code>aula-3</code>. O módulo mudou. A contagem da tag continua.</div>
+      <div class="faca"><strong>Faça isso agora:</strong> abra este HTML no navegador e leia o plano completo. Depois marque o check.</div>
+      <label class="check"><input type="checkbox" data-step /> <span>Li o plano e sei que esta é a Aula 1 do Módulo 2, sem código.</span></label>
+    </section>
+
+    <section class="card" id="conceito">
+      <h2>🧠 Passo 2 — O nome deste módulo, e os termos mais aceitos</h2>
+      <div class="ponte">Agora que o lugar da aula está claro, entra o nome do módulo. O estudo começou como “IA embarcada”. O nome que fica é integração de LLM.</div>
+      <p><strong>Integração de LLM</strong> = o serviço Spring chama um modelo de linguagem e usa a resposta na própria API.</p>
+      <table>
+        <thead><tr><th>Termo</th><th>Sentido mais comum</th><th>É este curso?</th></tr></thead>
+        <tbody>
+          <tr><td>IA embarcada / embedded AI</td><td>Em português, quase sempre: IA rodando no aparelho, chip, sensor, carro. Em inglês, também pode ser IA dentro do software.</td><td>só no sentido de software</td></tr>
+          <tr><td>Edge AI / IA de borda</td><td>IA perto da fonte do dado, no dispositivo ou num servidor local.</td><td>não</td></tr>
+          <tr><td>integração de IA / AI integration</td><td>Ligar um modelo de IA a um sistema que já existe.</td><td>sim</td></tr>
+          <tr><td>integração de LLM / LLM integration</td><td>O serviço chama um modelo de linguagem e usa a resposta.</td><td>sim, nome deste módulo</td></tr>
+          <tr><td>aplicação com IA / AI-powered app</td><td>O produto oferece a IA pela própria tela ou API.</td><td>sim</td></tr>
+        </tbody>
+      </table>
+      <div class="warnbox">⚠️ Se você pesquisar só “IA embarcada”, vai cair muito em Arduino, câmera e carro. Para este curso, pesquise também <code>LLM integration</code> e <code>Spring AI</code>.</div>
+      <p>O desenho continua o mesmo: a biblioteca chama o modelo e devolve a resposta pela própria API. Não é um chat solto fora dela.</p>
+      <div class="grid2">
+        <div class="mini">
+          <strong>Não é isto</strong><br />
+          <span class="muted">Abrir um site de chat, colar a pergunta e copiar a resposta na mão.</span>
+        </div>
+        <div class="mini">
+          <strong>É isto</strong><br />
+          <span class="muted">O sistema da biblioteca recebe o pedido, fala com a IA e devolve a resposta pela própria API.</span>
+        </div>
+      </div>
+      <div class="tip">💡 O Módulo 1 entregou o serviço. O Módulo 2 começa a colocar IA em cima desse serviço. Por isso a API de livros veio primeiro.</div>
+      <div class="faca"><strong>Faça isso agora:</strong> leia a tabela e repita: neste curso, o trabalho é integração de LLM no serviço Spring. Depois marque o check.</div>
+      <label class="check"><input type="checkbox" data-step /> <span>Sei a diferença: IA embarcada no aparelho, e integração de LLM neste serviço.</span></label>
+    </section>
+
+    <section class="card" id="api">
+      <h2>📚 Passo 3 — O que a API já faz, e o que a IA ainda não faz</h2>
+      <div class="ponte">Agora que o nome do módulo ficou claro, separamos o que já existe do que ainda vai nascer.</div>
+      <table>
+        <thead><tr><th>Pedido</th><th>Quem resolve hoje</th><th>Entra agora?</th></tr></thead>
+        <tbody>
+          <tr><td>Cadastrar, listar, buscar, atualizar, apagar livro</td><td>API do Módulo 1</td><td>já feito</td></tr>
+          <tr><td>Perguntar em português e receber uma resposta da IA</td><td>ainda ninguém</td><td>próximo básico</td></tr>
+          <tr><td>Conversar num chat dentro da aplicação</td><td>ainda ninguém</td><td>depois da primeira resposta</td></tr>
+          <tr><td>O chat chamar métodos de livro como tools</td><td>ainda ninguém</td><td>depois do chat</td></tr>
+          <tr><td>RAG e Langfuse</td><td>ainda ninguém</td><td>mais pra frente</td></tr>
+        </tbody>
+      </table>
+      <p>A API de hoje é precisa: ISBN repetido vira <code>409</code>. Livro inexistente vira <code>404</code>. A IA é outra peça. Ela gera texto. Por isso entra depois, e em aulas menores.</p>
+      <div class="warnbox">⚠️ Nesta aula a API continua igual. Não mexa no <code>pom.xml</code>, no <code>LivroController</code> nem no H2.</div>
+      <div class="faca"><strong>Faça isso agora:</strong> olhe a tabela e confira: o CRUD já existe; a pergunta em português ainda não. Depois marque o check.</div>
+      <label class="check"><input type="checkbox" data-step /> <span>Sei separar o que a API já faz e o que a IA ainda vai fazer.</span></label>
+    </section>
+
+    <section class="card" id="termos">
+      <h2>📖 Passo 4 — Termos para não esquecer</h2>
+      <div class="ponte">Agora que API e IA estão separadas, anote os nomes. Eles voltam quando o código começar.</div>
+      <table>
+        <thead><tr><th>Termo</th><th>Nome em português</th><th>Significado neste curso</th></tr></thead>
+        <tbody>
+          <tr><td><code>LLM</code></td><td>modelo de linguagem grande</td><td>O programa que lê texto e gera texto. <em>Large Language Model</em>.</td></tr>
+          <tr><td>modelo</td><td>modelo de IA</td><td>O LLM concreto que vamos chamar. O nome do modelo entra na aula de código.</td></tr>
+          <tr><td><code>prompt</code></td><td>pedido / instrução</td><td>O texto que mandamos para o modelo. A pergunta da pessoa entra aqui.</td></tr>
+          <tr><td>API do modelo</td><td>porta de chamada da IA</td><td>O endereço que o Spring vai usar para falar com o modelo. Ainda não configuramos.</td></tr>
+          <tr><td><code>tool</code></td><td>ferramenta</td><td>Um método Java que o modelo pode pedir para o sistema executar. Exemplo: listar livros.</td></tr>
+          <tr><td>tool calling</td><td>chamada de ferramenta</td><td>O modelo não executa o método. Ele pede. O Spring executa e devolve o resultado.</td></tr>
+          <tr><td><code>RAG</code></td><td>busca + geração</td><td>A IA responde usando documentos do sistema. Fica para mais pra frente. Não é o mesmo que tool.</td></tr>
+          <tr><td>Langfuse</td><td>observação das chamadas</td><td>Mostra prompt, resposta e tool. Entra depois, quando já houver o que observar.</td></tr>
+        </tbody>
+      </table>
+      <h3>Quando esses nomes ficaram comuns</h3>
+      <p><code>LLM</code> ganhou o uso atual com os modelos grandes de linguagem, a partir de 2018–2020. <code>RAG</code> ficou famoso em 2020, no artigo <em>Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</em>.</p>
+      <div class="tip">💡 Anote estes nomes para pesquisar depois. Nesta aula basta reconhecer cada um.</div>
+      <div class="faca"><strong>Faça isso agora:</strong> leia a tabela e marque o check só depois de reconhecer LLM, prompt, tool e RAG.</div>
+      <label class="check"><input type="checkbox" data-step /> <span>Li os termos LLM, prompt, modelo, tool, RAG e Langfuse.</span></label>
+    </section>
+
+    <section class="card" id="libs">
+      <h2>📦 Passo 5 — Mapa das libs</h2>
+      <div class="ponte">Agora que os termos estão anotados, entra a geralzona: o que já existe, o que vamos adicionar, e para que cada peça serve.</div>
+      <p>Duas coisas diferentes:</p>
+      <table>
+        <thead><tr><th>Nome</th><th>Onde mora</th><th>O que é</th></tr></thead>
+        <tbody>
+          <tr><td>lib / dependência</td><td><code>pom.xml</code></td><td>O pacote Maven que o projeto baixa.</td></tr>
+          <tr><td><code>import</code></td><td>arquivo <code>.java</code></td><td>O nome da classe que o Java passa a enxergar.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>5.1 O que o projeto já tem</h3>
+      <table>
+        <thead><tr><th>Peça</th><th>Para que serve</th><th>Entra de novo?</th></tr></thead>
+        <tbody>
+          <tr><td><code>spring-boot-starter-webmvc</code></td><td>API HTTP, controller, JSON</td><td>já está</td></tr>
+          <tr><td><code>spring-boot-starter-data-jpa</code> + H2</td><td>Livro no banco</td><td>já está</td></tr>
+          <tr><td><code>spring-boot-starter-validation</code></td><td><code>@NotBlank</code>, <code>@NotNull</code></td><td>já está</td></tr>
+        </tbody>
+      </table>
+
+      <h3>5.2 O que a primeira chamada de IA vai pedir</h3>
+      <table>
+        <thead><tr><th>Peça</th><th>Para que serve</th><th>Quando entra</th></tr></thead>
+        <tbody>
+          <tr><td><code>spring-ai-bom</code> <code>2.1.1</code></td><td>Lista oficial de versões do Spring AI. Combina com Spring Boot 4.2.1.</td><td>próxima aula de código</td></tr>
+          <tr><td>um starter de modelo</td><td>Liga o Spring ao LLM. Traz o <code>ChatClient</code>.</td><td>próxima aula de código</td></tr>
+          <tr><td><code>ChatClient</code></td><td>Classe Java que manda o prompt e recebe o texto.</td><td>próxima aula de código</td></tr>
+        </tbody>
+      </table>
+      <div class="tip">💡 O BOM não é uma lib de IA. É o quadro de versões. Sem ele, cada dependência do Spring AI pediria versão na mão.</div>
+      <p>Neste curso o caminho escolhido é o <strong>Google AI Studio</strong>. A chave sai de lá. Ela não entra no Git.</p>
+      <table>
+        <thead><tr><th>Starter</th><th>Onde o modelo roda</th><th>O que mais precisa</th></tr></thead>
+        <tbody>
+          <tr><td><code>spring-ai-starter-model-google-genai</code></td><td>Google AI Studio / Gemini</td><td>chave de API, fora do Git</td></tr>
+          <tr><td><code>spring-ai-starter-model-ollama</code></td><td>na sua máquina</td><td>Ollama instalado. Não é o caminho deste curso.</td></tr>
+          <tr><td><code>spring-ai-starter-model-openai</code></td><td>na OpenAI</td><td>chave de API. Não é o caminho deste curso.</td></tr>
+        </tbody>
+      </table>
+      <p>O Java da chamada fica parecido. Muda o starter e a configuração.</p>
+      <pre><button class="copy" type="button">copiar</button>import org.springframework.ai.chat.client.ChatClient;</pre>
+      <div class="tip">💡 Esse é o import principal da primeira chamada. Os outros imports entram quando o código começar.</div>
+
+      <h3>5.3 O que o RAG vai pedir depois</h3>
+      <table>
+        <thead><tr><th>Peça</th><th>Para que serve</th><th>Quando entra</th></tr></thead>
+        <tbody>
+          <tr><td>modelo de embedding</td><td>Transforma texto em números, para comparar pergunta e livro.</td><td>depois da primeira chamada</td></tr>
+          <tr><td>vector store</td><td>Guarda esses números e busca o trecho mais parecido.</td><td>depois da primeira chamada</td></tr>
+          <tr><td><code>spring-ai-vector-store-advisor</code></td><td>Coloca o trecho achado dentro do prompt.</td><td>aula de RAG</td></tr>
+        </tbody>
+      </table>
+      <div class="warnbox">⚠️ No começo do RAG dá para usar um vector store em memória, o <code>SimpleVectorStore</code>. Banco vetorial de verdade, tipo Qdrant, Chroma ou pgvector, fica para mais pra frente.</div>
+      <div class="faca"><strong>Faça isso agora:</strong> leia as tabelas. Ainda não mexa no <code>pom.xml</code>. Depois marque o check.</div>
+      <label class="check"><input type="checkbox" data-step /> <span>Sei o que já está no projeto, o que a primeira chamada pede e o que o RAG pede depois.</span></label>
+    </section>
+
+    <section class="card" id="ordem">
+      <h2>🪜 Passo 6 — A ordem: uma coisa por vez</h2>
+      <div class="ponte">Agora que o mapa das libs está na mesa, fica a sequência. Só avançamos quando a peça de cima já puder ser vista funcionando.</div>
+      <table>
+        <thead><tr><th>Ordem</th><th>O que fazer</th><th>Como saber que funcionou</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>API de livros</td><td>já feito no Módulo 1</td></tr>
+          <tr><td>2</td><td>Mapa: conceito, termos e libs</td><td>esta aula</td></tr>
+          <tr><td>3</td><td>BOM + starter do Google AI Studio</td><td>o Maven baixa e a aplicação sobe</td></tr>
+          <tr><td>4</td><td><code>ChatClient</code> + uma rota de pergunta</td><td>curl ou Insomnia devolve texto da IA</td></tr>
+          <tr><td>5</td><td>Um HTML mínimo com o chat</td><td>a pessoa pergunta na tela e vê a resposta</td></tr>
+          <tr><td>6</td><td>Alguns métodos de livro viram tools</td><td>o chat mostra a tool sendo usada</td></tr>
+          <tr><td>7</td><td>RAG</td><td>mais pra frente. Tool chama método. RAG busca texto parecido.</td></tr>
+          <tr><td>8</td><td>Langfuse</td><td>mais pra frente. Observa chamada e tool.</td></tr>
+        </tbody>
+      </table>
+      <div class="tip">💡 Tool não vem antes da primeira resposta. Sem o modelo falando, não há a quem entregar a ferramenta. Langfuse também espera: primeiro existe a chamada, depois a gente observa.</div>
+      <h3>Como provar, em cada etapa</h3>
+      <table>
+        <thead><tr><th>Ferramenta</th><th>Quando usar</th><th>O que ela deixa ver</th></tr></thead>
+        <tbody>
+          <tr><td>curl no terminal</td><td>primeira resposta do modelo</td><td>o pedido HTTP e o texto que voltou</td></tr>
+          <tr><td>Insomnia</td><td>a mesma primeira resposta, se preferir tela</td><td>método, URL, corpo e status</td></tr>
+          <tr><td>HTML mínimo</td><td>quando o chat entrar</td><td>a conversa, do jeito que a pessoa usa</td></tr>
+        </tbody>
+      </table>
+      <div class="warnbox">⚠️ O HTML do chat não substitui a primeira prova. Primeiro a rota responde. Depois a tela usa essa rota. O HTML fica mínimo: campo, botão e a resposta. Sem visual bonito.</div>
+      <div class="faca"><strong>Faça isso agora:</strong> leia a ordem e marque o check. O código começa só na próxima aula.</div>
+      <label class="check"><input type="checkbox" data-step /> <span>Sei a ordem: primeiro a chamada, depois o chat, depois as tools. RAG e Langfuse ficam depois.</span></label>
+    </section>
+
+    <section class="card" id="depois">
+      <h2>🛑 Passo 7 — O que fica para depois</h2>
+      <div class="ponte">Agora que a ordem está clara, fica escrito o que esta aula não pede.</div>
+      <table>
+        <thead><tr><th>Assunto</th><th>Por que espera</th></tr></thead>
+        <tbody>
+          <tr><td>Código Java da IA</td><td>Esta aula é o mapa. O código entra na próxima.</td></tr>
+          <tr><td>Colocar a chave do Google AI Studio</td><td>Primeiro o mapa. A chave entra na aula da primeira chamada, fora do Git.</td></tr>
+          <tr><td>Mexer no <code>pom.xml</code></td><td>O mapa mostra as peças. A próxima aula coloca uma de cada vez.</td></tr>
+          <tr><td>HTML do chat</td><td>Primeiro a rota responde no curl ou no Insomnia. Depois a tela mínima.</td></tr>
+          <tr><td>Métodos de livro como tools</td><td>Primeiro o chat fala. Depois o modelo ganha ferramentas.</td></tr>
+          <tr><td>RAG com o acervo</td><td>Tool chama método. RAG busca texto. São peças diferentes.</td></tr>
+          <tr><td>Langfuse</td><td>Observa o que já funciona. Não entra no começo.</td></tr>
+          <tr><td>Bibliotecário e leitor</td><td>Assunto possível. Não é esta aula.</td></tr>
+          <tr><td>Flyway, MySQL, profiles, segurança</td><td>Produção. Continua para mais pra frente.</td></tr>
+        </tbody>
+      </table>
+      <div class="stop">🛑 Pare aqui se a vontade for já colocar dependência de IA no <code>pom.xml</code>. Isso é a próxima aula, quando o curso pedir.</div>
+      <div class="faca"><strong>Faça isso agora:</strong> leia a tabela e não altere o projeto Java. Depois marque o check.</div>
+      <label class="check"><input type="checkbox" data-step /> <span>Sei o que fica para depois e não mexi no código Java.</span></label>
+    </section>
+
+    <section class="card" id="provar">
+      <h2>👀 Passo 8 — Provar com as próprias palavras</h2>
+      <div class="ponte">Agora que o mapa está lido, a prova desta aula é explicar. Sem curl. Sem H2. Sem Java novo.</div>
+      <div class="faca">
+        <strong>Faça isso agora:</strong> responda em voz alta, ou num papel:
+        <ol>
+          <li>O que “IA embarcada” costuma significar, e qual termo combina com este curso?</li>
+          <li>O que a API de livros já faz?</li>
+          <li>O que a IA ainda não faz?</li>
+          <li>O que é LLM, prompt, tool e RAG?</li>
+          <li>Por que a tool não vem antes da primeira resposta do modelo?</li>
+          <li>Qual lib entra primeiro, e para que serve o BOM?</li>
+        </ol>
+      </div>
+      <label class="check"><input type="checkbox" data-step /> <span>Expliquei integração de LLM, o papel da API, os termos e o mapa das libs.</span></label>
+    </section>
+
+    <section class="card" id="git">
+      <h2>🏷️ Passo 9 — Git e tag <code>aula-3</code></h2>
+      <div class="ponte">Agora que a aula de conceito foi lida, podemos guardar o material. O Git continua na sua mão. Trabalho na <code>main</code>.</div>
+      <div class="faca"><strong>Faça isso agora:</strong> rode os comandos abaixo, na ordem. Eu não faço o Git por você.</div>
+      <pre><button class="copy" type="button">copiar</button>git status
+git add .
+git status
+git commit -m "aula 3"
+git push origin main
+git tag aula-3
+git push origin aula-3</pre>
+      <div class="tip">💡 Para olhar o retrato desta aula depois: <code>git checkout aula-3</code>. Para voltar: <code>git checkout main</code>. O aviso de <code>detached HEAD</code> na tag é normal.</div>
+      <div class="faca"><strong>Faça isso agora:</strong> abra o GitHub e confira a <code>main</code> e a tag <code>aula-3</code>. Depois marque o check.</div>
+      <label class="check"><input type="checkbox" data-step /> <span>O GitHub já mostra o Módulo 2 e a tag <code>aula-3</code>.</span></label>
+    </section>
+
+    <section class="card">
+      <h2>✅ Checklist final desta aula</h2>
+      <label class="check"><input type="checkbox" data-step /> <span>Sei que esta é a Aula 1 do Módulo 2.</span></label>
+      <label class="check"><input type="checkbox" data-step /> <span>Sei explicar integração de LLM neste sistema.</span></label>
+      <label class="check"><input type="checkbox" data-step /> <span>Sei separar API de livros e IA.</span></label>
+      <label class="check"><input type="checkbox" data-step /> <span>Sei o mapa e a ordem: chamada, chat, tools. RAG e Langfuse depois.</span></label>
+      <label class="check"><input type="checkbox" data-step /> <span>Não alterei o projeto Java nesta aula.</span></label>
+      <label class="check"><input type="checkbox" data-step /> <span>Commit, push e tag <code>aula-3</code> feitos por você.</span></label>
+      <p class="ok" id="doneMsg" hidden>Aula 3 concluída. Módulo 2, Aula 1 fechada: o mapa da integração de LLM. A próxima aula começa o código: BOM, starter e a primeira chamada.</p>
+      <div class="stop">🛑 Código da IA, chat, tools, RAG, Langfuse, bibliotecário, leitor, Flyway, MySQL, profiles e segurança ficam para as próximas aulas.</div>
+    </section>
+
+    <footer>
+      Módulo 2 · Aula 1 · Sistema Biblioteca com IA ·
+      <a href="../modulo-01-sistema-biblioteca/aula-02.html">voltar para a Aula 2</a>
+    </footer>
+  </div>
+  <script>
+    const boxes = [...document.querySelectorAll("input[data-step]")];
+    const key = "modulo2-aula01-checks-v3";
+    const saved = JSON.parse(localStorage.getItem(key) || "[]");
+    boxes.forEach((box, i) => { box.checked = Boolean(saved[i]); });
+
+    function refresh() {
+      const done = boxes.filter(b => b.checked).length;
+      const pct = boxes.length ? Math.round((done / boxes.length) * 100) : 0;
+      document.getElementById("bar").style.width = pct + "%";
+      document.getElementById("progressLabel").textContent =
+        "Progresso desta aula: " + pct + "% (" + done + "/" + boxes.length + ")";
+      document.getElementById("doneMsg").hidden = done !== boxes.length;
+      localStorage.setItem(key, JSON.stringify(boxes.map(b => b.checked)));
+    }
+    boxes.forEach(b => b.addEventListener("change", refresh));
+    refresh();
+
+    document.querySelectorAll("pre").forEach(pre => {
+      const btn = pre.querySelector(".copy");
+      if (!btn) return;
+      btn.addEventListener("click", async () => {
+        const text = pre.innerText.replace(/^copiar\n/, "");
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = "copiado";
+          setTimeout(() => { btn.textContent = "copiar"; }, 1200);
+        } catch (e) {
+          btn.textContent = "selecione e copie";
+        }
+      });
+    });
+  </script>
+</body>
+</html>
